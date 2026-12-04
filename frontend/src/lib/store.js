@@ -1,0 +1,11 @@
+export const store = {
+  name: 'Neerza Amul Ice Cream Parlour',
+  area: 'Mansarovar, Jaipur',
+  address: 'Shop 69/396, Madhyam Marg, Mansarovar Sector 6, Jaipur 302020',
+  hours: 'Daily, 9 AM – 10 PM',
+  phone: '+91 82095 24367',
+  phoneHref: 'tel:+918209524367',
+  whatsappNumber: '918209524367',
+  directions: 'https://www.google.com/maps/dir/?api=1&destination=Amul+Ice+Cream+Parlour,+69%2F396+Madhyam+Marg,+Mansarovar+Sector+6,+Jaipur+302020',
+  reviews: 'https://share.google/wYsDSvwcdIta0wmmq',
+};

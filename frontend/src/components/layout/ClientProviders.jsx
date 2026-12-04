@@ -3,6 +3,7 @@
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
@@ -15,7 +16,8 @@ export default function ClientProviders({ children }) {
   const isAdmin = pathname?.startsWith('/admin');
 
   return (
-    <AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
       <CartProvider>
         <WishlistProvider>
           <Toaster
@@ -35,10 +37,11 @@ export default function ClientProviders({ children }) {
             {children}
           </main>
           {!isAdmin && <Footer />}
-          {!isAdmin && <WhatsAppFAB />}
+          {!isAdmin && pathname !== '/' && pathname !== '/cart' && <WhatsAppFAB />}
           {!isAdmin && <BottomNav />}
         </WishlistProvider>
       </CartProvider>
     </AuthProvider>
+    </MotionConfig>
   );
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
-import { Search, ShoppingCart, Menu, X, Home, ShoppingBag, Grid3X3, MapPin, Phone } from 'lucide-react';
+import { Search, ShoppingCart, Menu, X, Home, ShoppingBag, Grid3X3, MapPin } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -24,19 +24,19 @@ export default function Header() {
 
   const navLinks = [
     { href: '/', label: 'Home', icon: Home },
-    { href: '/products', label: 'Products', icon: ShoppingBag },
-    { href: '/#categories', label: 'Categories', icon: Grid3X3 },
-    { href: '/#about', label: 'About', icon: MapPin },
-    { href: '/#contact', label: 'Contact', icon: Phone },
+    { href: '/products?category=ice-creams', label: 'Ice cream', icon: ShoppingBag },
+    { href: '/products', label: 'Amul catalog', icon: Grid3X3 },
+    { href: '/#about', label: 'Visit the shop', icon: MapPin },
   ];
 
   return (
     <>
       <header className="sticky top-0 z-50 glass border-b border-border/50" style={{ boxShadow: 'var(--shadow-nav)' }}>
-        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 h-[66px] flex items-center justify-between gap-3">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0 group">
-            <Image src="/images/logo.png" alt="Neerza Amul" width={100} height={36} className="h-8 w-auto object-contain transition-transform group-hover:scale-105" priority />
+            <Image src="/images/logo.png" alt="Amul" width={93} height={36} className="h-7 w-auto object-contain" priority />
+            <span className="border-l border-border pl-2 leading-tight"><strong className="block font-[family-name:var(--font-heading)] text-xl tracking-tight">Neerza</strong><span className="block text-[11px] font-semibold text-text-muted">Ice Cream Parlour</span></span>
           </Link>
 
           {/* Desktop Nav */}
@@ -59,6 +59,7 @@ export default function Header() {
               onClick={() => setSearchOpen(!searchOpen)}
               className="p-2 rounded-xl hover:bg-primary-50 transition-colors"
               aria-label="Search"
+              aria-expanded={searchOpen}
               id="header-search-btn"
             >
               <Search size={20} className="text-text-secondary" />
@@ -75,8 +76,8 @@ export default function Header() {
                 {totalItems > 0 && (
                   <motion.span
                     key={totalItems}
-                    initial={{ scale: 0, rotate: -180 }}
-                    animate={{ scale: 1, rotate: 0 }}
+                    initial={{ scale: 0.75 }}
+                    animate={{ scale: 1 }}
                     exit={{ scale: 0 }}
                     transition={{ type: 'spring', stiffness: 400 }}
                     className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-primary to-secondary text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-md shadow-primary/30"
@@ -93,6 +94,7 @@ export default function Header() {
               onClick={() => setMenuOpen(!menuOpen)}
               className="md:hidden p-2 rounded-xl hover:bg-primary-50 transition-colors"
               aria-label="Menu"
+              aria-expanded={menuOpen}
               id="header-menu-btn"
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}

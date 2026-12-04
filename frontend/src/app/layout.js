@@ -1,19 +1,19 @@
-import { Poppins, Inter } from "next/font/google";
-import "./globals.css";
-import ClientProviders from "@/components/layout/ClientProviders";
+import localFont from 'next/font/local';
+import './globals.css';
+import ClientProviders from '@/components/layout/ClientProviders';
 
-const poppins = Poppins({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
+const heading = localFont({
+  src: '../../public/fonts/bricolage-grotesque.woff2',
+  variable: '--shop-heading',
+  weight: '400 800',
+  display: 'swap',
 });
 
-const inter = Inter({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
+const body = localFont({
+  src: '../../public/fonts/dm-sans.woff2',
+  variable: '--shop-body',
+  weight: '400 800',
+  display: 'swap',
 });
 
 export const metadata = {
@@ -39,12 +39,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${poppins.variable} ${inter.variable}`}>
-      <head>
-        <link rel="icon" href="/images/logo.png" />
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="apple-touch-icon" href="/images/logo.png" />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth" className={`${heading.variable} ${body.variable}`}>
       <body className="min-h-screen flex flex-col antialiased">
         <ClientProviders>{children}</ClientProviders>
       </body>
