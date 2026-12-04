@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { IceCreamCone, MapPin, MoveUpRight } from 'lucide-react';
+import { IceCreamCone, MapPin, MoveUpRight, Pause, Play } from 'lucide-react';
 import { store } from '@/lib/store';
 
 const flavors = [
@@ -15,7 +15,9 @@ const flavors = [
 export default function HeroBanner() {
   const [selected, setSelected] = useState(0);
   const [visited, setVisited] = useState([0]);
+  const [backgroundPaused, setBackgroundPaused] = useState(false);
   const flavor = flavors[selected];
+  const backgroundAction = backgroundPaused ? 'Play background animation' : 'Pause background animation';
 
   function selectFlavor(index) {
     setVisited((previous) => previous.includes(index) ? previous : [...previous, index]);
@@ -33,13 +35,19 @@ export default function HeroBanner() {
           <a className="shop-button shop-button-outline" href={store.directions} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" /> Get directions</a>
         </div>
       </div>
-      <div className="hero-visual">
+      <div className="hero-visual" data-background-paused={backgroundPaused}>
         <div className="hero-backdrops" aria-hidden="true">
           {flavors.map((option, index) => (
             <div key={option.color} className="hero-backdrop" data-color={option.color} data-active={index === selected} />
           ))}
         </div>
         <div className="hero-orbit" aria-hidden="true" />
+        <div className="hero-bubbles" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
         {flavors.map((option, index) => visited.includes(index) && (
           <div key={option.name} role="img" aria-label={option.alt} aria-hidden={index !== selected}
             className={index === selected ? 'hero-photos is-selected' : 'hero-photos'}>
@@ -58,6 +66,15 @@ export default function HeroBanner() {
           </div>
         ))}
         <div className="hero-visual-shade" aria-hidden="true" />
+        <button
+          className="hero-motion-toggle"
+          type="button"
+          aria-label={backgroundAction}
+          title={backgroundAction}
+          onClick={() => setBackgroundPaused((paused) => !paused)}
+        >
+          {backgroundPaused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+        </button>
         <div className="hero-visual-caption">
           <div>
             <p className="hero-caption-label">Find your favourite</p>
