@@ -1,255 +1,175 @@
 'use client';
 
-import { useState, useMemo, Suspense } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, Search, X } from 'lucide-react';
 import ProductCard from '@/components/products/ProductCard';
 import { productAPI, categoryAPI } from '@/lib/api';
-import { motion, AnimatePresence } from 'framer-motion';
+import { canOrder, catalogDepartments, combineCatalog, iceCreamFormats, rangeProducts } from '@/data/catalog';
+import { whatsappLink } from '@/lib/whatsapp';
 
-const sortOptions = [
-  { value: 'newest', label: 'Newest First' },
-  { value: 'price_asc', label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'popular', label: 'Most Popular' },
-  { value: 'name', label: 'Name A-Z' },
+const PAGE_SIZE = 24;
+const sorts = [
+  ['recommended', 'Recommended'],
+  ['newest', 'Newest first'],
+  ['popular', 'Most popular'],
+  ['price_asc', 'Price: low to high'],
+  ['price_desc', 'Price: high to low'],
+  ['name', 'Name: A to Z'],
 ];
 
 export default function ProductsPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-3 border-amul-red border-t-transparent rounded-full animate-spin" /></div>}>
-      <ProductsContent />
-    </Suspense>
-  );
+  return <Suspense fallback={<div className="shop-shell shop-section" role="status">Loading the catalog…</div>}><ProductsRoute /></Suspense>;
 }
 
-function ProductsContent() {
-  const searchParams = useSearchParams();
-  const initialCategory = searchParams.get('category') || '';
-  const initialSearch = searchParams.get('search') || '';
+function ProductsRoute() {
+  const params = useSearchParams();
+  return <ProductsContent key={params.toString()} params={params} />;
+}
 
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [sortBy, setSortBy] = useState('newest');
-  const [showAvailable, setShowAvailable] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
+function ProductsContent({ params }) {
+  const [query, setQuery] = useState(params.get('search') === 'true' ? '' : params.get('search') || '');
+  const [category, setCategory] = useState(params.get('category') || '');
+  const [format, setFormat] = useState(params.get('format') || '');
+  const [sort, setSort] = useState(sorts.some(([value]) => value === params.get('sort')) ? params.get('sort') : 'recommended');
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [products, setProducts] = useState(rangeProducts);
+  const [categories, setCategories] = useState(catalogDepartments);
+  const [inventoryStatus, setInventoryStatus] = useState('loading');
+  const searchInput = useRef(null);
 
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (params.get('search') === 'true') searchInput.current?.focus();
+  }, [params]);
 
-  require('react').useEffect(() => {
-    async function fetchData() {
-      try {
-        const [prodRes, catRes] = await Promise.all([
-          productAPI.getAll(),
-          categoryAPI.getAll()
-        ]);
-        setProducts(prodRes.data?.products || prodRes.data || []);
-        setCategories(catRes.data?.categories || catRes.data || []);
-      } catch (err) {
-        console.error('Failed to load products');
-      } finally {
-        setLoading(false);
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([
+      productAPI.getAll({ limit: 500 }),
+      categoryAPI.getAll(),
+    ]).then(([inventory, departments]) => {
+      if (!active) return;
+      if (inventory.status === 'fulfilled') {
+        const result = inventory.value.data;
+        setProducts(combineCatalog(result.products || result));
+        setInventoryStatus('ready');
+      } else {
+        setInventoryStatus('unavailable');
       }
-    }
-    fetchData();
+      if (departments.status === 'fulfilled') {
+        const result = departments.value.data;
+        const known = new Set(catalogDepartments.map((department) => department.slug));
+        setCategories([...catalogDepartments, ...(result.categories || result).filter((department) => !known.has(department.slug))]);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
   const filtered = useMemo(() => {
-    let result = [...products];
-
-    // Search
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.description?.toLowerCase().includes(q) ||
-          p.brand?.toLowerCase().includes(q)
-      );
+    const words = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const result = products.filter((product) => {
+      const terms = [product.name, product.alias, product.description, product.category?.name, product.format].filter(Boolean).join(' ').toLowerCase();
+      return words.every((word) => terms.includes(word)) &&
+        (!category || product.category?.slug === category) &&
+        (!format || product.format === format) &&
+        (!onlyAvailable || canOrder(product));
+    });
+    if (sort === 'name') return result.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'popular') return result.sort((a, b) => (b.orderCount || 0) - (a.orderCount || 0));
+    if (sort === 'price_asc' || sort === 'price_desc') {
+      const direction = sort === 'price_asc' ? 1 : -1;
+      return result.sort((a, b) => Number(a.rangeOnly ?? false) - Number(b.rangeOnly ?? false) ||
+        (Number.isFinite(a.price) && Number.isFinite(b.price) ? direction * (a.price - b.price) : 0));
     }
-
-    // Category
-    if (selectedCategory) {
-      result = result.filter((p) => {
-        const catSlug = p.category?.slug || p.category?.name?.toLowerCase().replace(/[\s&]+/g, '-');
-        return catSlug === selectedCategory;
-      });
+    if (sort === 'newest') {
+      return result.sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
     }
+    return result.sort((a, b) => Number(canOrder(b)) - Number(canOrder(a)));
+  }, [products, query, category, format, sort, onlyAvailable]);
 
-    // Availability
-    if (showAvailable) {
-      result = result.filter((p) => p.availability && p.stock > 0);
-    }
+  function chooseCategory(slug) {
+    setCategory(slug);
+    setFormat('');
+    setLimit(PAGE_SIZE);
+  }
 
-    // Sort
-    switch (sortBy) {
-      case 'price_asc':
-        result.sort((a, b) => a.price - b.price);
-        break;
-      case 'price_desc':
-        result.sort((a, b) => b.price - a.price);
-        break;
-      case 'popular':
-        result.sort((a, b) => (b.orderCount || 0) - (a.orderCount || 0));
-        break;
-      case 'name':
-        result.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      default:
-        break;
-    }
+  function reset() {
+    chooseCategory('');
+    setQuery('');
+    setOnlyAvailable(false);
+    setSort('recommended');
+  }
 
-    return result;
-  }, [products, searchQuery, selectedCategory, sortBy, showAvailable]);
-
-  const activeCategoryName = categories.find(
-    (c) => c.slug === selectedCategory || c.name.toLowerCase().replace(/[\s&]+/g, '-') === selectedCategory
-  )?.name;
-
+  const selectedDepartment = categories.find((department) => department.slug === category);
   return (
-    <div className="page-enter min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 py-4">
-        {/* Page Header */}
-        <div className="mb-4">
-          <h1 className="text-2xl md:text-3xl font-bold text-text-primary font-[family-name:var(--font-heading)]">
-            {activeCategoryName || 'All Products'}
-          </h1>
-          <p className="text-sm text-text-secondary mt-1">
-            {loading ? 'Loading products...' : `${filtered.length} product${filtered.length !== 1 ? 's' : ''} found`}
-          </p>
+    <div className="shop-shell shop-section catalog-page">
+      <div className="catalog-heading">
+        <p className="shop-kicker"><Link href="/">Neerza</Link> / Catalog</p>
+        <h1>{selectedDepartment?.name || 'Explore the Amul range.'}</h1>
+        <p>Browse ice creams, dairy and pantry favourites. For items marked “Ask for availability,” message the shop for pickup stock and price.</p>
+      </div>
+      <div className="catalog-tools">
+        <div className="catalog-search">
+          <Search size={21} aria-hidden="true" />
+          <input ref={searchInput} type="search" value={query} id="products-search-input"
+            onChange={(event) => { setQuery(event.target.value); setLimit(PAGE_SIZE); }}
+            aria-label="Search products" placeholder="Try kulfi, Taaza or paneer" />
+          {query && <button type="button" onClick={() => { setQuery(''); setLimit(PAGE_SIZE); searchInput.current?.focus(); }} aria-label="Clear search"><X size={20} /></button>}
         </div>
-
-        {/* Search Bar */}
-        <div className="relative mb-4">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search ice cream, milk, butter, cheese..."
-            className="w-full pl-10 pr-10 py-3 bg-white border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amul-red/20 focus:border-amul-red transition-all"
-            id="products-search-input"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
-            >
-              <X size={16} />
-            </button>
+        <label className="catalog-select catalog-category-select">
+          <span>Category</span>
+          <select value={category} onChange={(event) => chooseCategory(event.target.value)}>
+            <option value="">All categories</option>
+            {categories.map((department) => <option value={department.slug} key={department.slug}>{department.name}</option>)}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </label>
+      </div>
+      <div className="catalog-departments" role="group" aria-label="Catalog categories">
+        <button type="button" aria-pressed={!category} onClick={() => chooseCategory('')}>All products</button>
+        {categories.map((department) => (
+          <button type="button" key={department.slug} aria-pressed={category === department.slug} onClick={() => chooseCategory(department.slug)}>{department.name}</button>
+        ))}
+      </div>
+      {category === 'ice-creams' && (
+        <div className="catalog-formats" role="group" aria-label="Ice cream styles">
+          {[['', 'Any style'], ...iceCreamFormats].map(([value, label]) =>
+            <button type="button" key={value} aria-pressed={format === value}
+              onClick={() => { setFormat(value); setLimit(PAGE_SIZE); }}>{label}</button>
           )}
         </div>
-
-        {/* Category Chips - Horizontal Scroll */}
-        <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-3 mb-3">
-          <button
-            onClick={() => setSelectedCategory('')}
-            className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
-              !selectedCategory
-                ? 'bg-amul-red text-white border-amul-red'
-                : 'bg-white text-text-primary border-border hover:border-amul-red'
-            }`}
-          >
-            All
-          </button>
-          {categories.map((cat) => {
-            const slug = cat.slug || cat.name.toLowerCase().replace(/[\s&]+/g, '-');
-            return (
-              <button
-                key={cat._id}
-                onClick={() => setSelectedCategory(selectedCategory === slug ? '' : slug)}
-                className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${
-                  selectedCategory === slug
-                    ? 'bg-amul-red text-white border-amul-red'
-                    : 'bg-white text-text-primary border-border hover:border-amul-red'
-                }`}
-              >
-                <span>{cat.icon}</span>
-                <span>{cat.name}</span>
-              </button>
-            );
-          })}
+      )}
+      <div className="catalog-results">
+        <p role="status">{filtered.length} {filtered.length === 1 ? 'product' : 'products'}{inventoryStatus === 'loading' && ' · Checking shop inventory'}</p>
+        <label className="catalog-available"><input type="checkbox" checked={onlyAvailable} onChange={(event) => { setOnlyAvailable(event.target.checked); setLimit(PAGE_SIZE); }} /> In stock</label>
+        <label className="catalog-select">
+          <span>Sort by</span>
+          <select aria-label="Sort products" value={sort} onChange={(event) => { setSort(event.target.value); setLimit(PAGE_SIZE); }}>
+            {sorts.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </label>
+      </div>
+      {inventoryStatus === 'unavailable' && <p className="catalog-note">Live stock is temporarily unavailable. You can still browse and ask the shop on WhatsApp.</p>}
+      {filtered.length ? (
+        <>
+          <div className="shop-product-grid" id="catalog-results">
+            {filtered.slice(0, limit).map((product) => <ProductCard key={product._id} product={product} />)}
+          </div>
+          {limit < filtered.length && <div className="catalog-more"><button type="button" className="shop-button shop-button-outline" aria-controls="catalog-results" onClick={() => setLimit((current) => current + PAGE_SIZE)}>Show more products</button></div>}
+        </>
+      ) : (
+        <div className="catalog-empty">
+          <h2>No matching products</h2>
+          <p>Try a different search or ask the shop about a specific item.</p>
+          <button className="shop-button shop-button-outline" type="button" onClick={reset}>Clear filters</button>
         </div>
-
-        {/* Filter / Sort Bar */}
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-text-primary bg-white border border-border rounded-lg px-3 py-2 hover:border-amul-red transition-colors"
-          >
-            <SlidersHorizontal size={14} />
-            Filters
-            {showAvailable && <span className="w-1.5 h-1.5 bg-amul-red rounded-full" />}
-          </button>
-
-          <div className="relative">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="appearance-none text-xs font-semibold text-text-primary bg-white border border-border rounded-lg px-3 py-2 pr-7 hover:border-amul-red focus:outline-none focus:ring-2 focus:ring-amul-red/20 transition-colors cursor-pointer"
-              id="products-sort-select"
-            >
-              {sortOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
-            <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
-          </div>
-        </div>
-
-        {/* Filter Panel */}
-        <AnimatePresence>
-          {showFilters && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden mb-4"
-            >
-              <div className="bg-white rounded-xl border border-border p-4">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showAvailable}
-                    onChange={(e) => setShowAvailable(e.target.checked)}
-                    className="w-4 h-4 rounded accent-amul-red"
-                  />
-                  <span className="text-sm text-text-primary font-medium">Show only available products</span>
-                </label>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Product Grid */}
-        {loading ? (
-          <div className="flex justify-center items-center py-20">
-            <div className="w-8 h-8 border-3 border-amul-red border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : filtered.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-            {filtered.map((product, i) => (
-              <ProductCard key={product._id} product={product} index={i} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <p className="text-5xl mb-4">🔍</p>
-            <h3 className="text-lg font-semibold text-text-primary mb-2">No products found</h3>
-            <p className="text-sm text-text-secondary mb-4">
-              Try adjusting your search or filters
-            </p>
-            <button
-              onClick={() => { setSearchQuery(''); setSelectedCategory(''); setShowAvailable(false); }}
-              className="btn-primary text-sm"
-            >
-              Clear All Filters
-            </button>
-          </div>
-        )}
+      )}
+      <div className="catalog-help">
+        <p>Looking for a different Amul product or pack size?</p>
+        <a href={whatsappLink('Hi Neerza! I’m looking for an Amul product for pickup. Could you help?')} target="_blank" rel="noopener noreferrer">Ask the shop on WhatsApp</a>
       </div>
     </div>
   );

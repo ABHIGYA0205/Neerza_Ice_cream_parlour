@@ -1,58 +1,42 @@
-const STORE_PHONE = '918209524367';
+import { store } from './store';
+import { getDiscountedPrice } from './utils';
 
-/**
- * Generate a formatted WhatsApp order message from cart items
- */
+export function whatsappLink(message) {
+  return `https://wa.me/${store.whatsappNumber}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+}
+
+export function productEnquiryLink(product) {
+  const pack = product.quantity ? ` (${product.quantity})` : '';
+  return whatsappLink(`Hi Neerza! Could you confirm pickup availability and price for ${product.name}${pack}?`);
+}
+
 export function generateOrderMessage(cartItems, customerName, customerPhone) {
-  const lines = cartItems.map((item, index) => {
-    const price = item.discount > 0
-      ? Math.round(item.price * (1 - item.discount / 100))
-      : item.price;
-    const total = price * item.qty;
-    return `${index + 1}. ${item.name}${item.quantity ? ` (${item.quantity})` : ''} x ${item.qty} = ₹${total}`;
+  const lines = cartItems.map((item) => {
+    const price = getDiscountedPrice(item.price, item.discount);
+    const pack = item.quantity ? ` (${item.quantity})` : '';
+    return `- ${item.name}${pack} × ${item.qty} = ₹${price * item.qty}`;
   });
+  const total = cartItems.reduce((sum, item) => sum + getDiscountedPrice(item.price, item.discount) * item.qty, 0);
 
-  const totalAmount = cartItems.reduce((sum, item) => {
-    const price = item.discount > 0
-      ? Math.round(item.price * (1 - item.discount / 100))
-      : item.price;
-    return sum + price * item.qty;
-  }, 0);
-
-  const message = `Hello Neerza Amul Ice Cream Parlour,
-
-I would like to place an order:
-
-🛒 *Order Details*
-
-${lines.join('\n')}
-
-💰 *Total Amount: ₹${totalAmount}*
-
-👤 Customer Name: ${customerName}
-📱 Phone Number: ${customerPhone}
-
-Thank you!
-Please confirm product availability. 🙏`;
-
-  return message;
+  return [
+    'Hi Neerza! I would like to request pickup from your Mansarovar shop.',
+    '',
+    ...lines,
+    '',
+    `Cart total: ₹${total}`,
+    `Name: ${customerName}`,
+    `Phone: ${customerPhone}`,
+    '',
+    'Please confirm stock, total and pickup time. Thank you!',
+  ].join('\n');
 }
 
-/**
- * Open WhatsApp with pre-filled order message
- */
 export function openWhatsAppOrder(cartItems, customerName, customerPhone) {
-  const message = generateOrderMessage(cartItems, customerName, customerPhone);
-  const encodedMessage = encodeURIComponent(message);
-  const url = `https://wa.me/${STORE_PHONE}?text=${encodedMessage}`;
-  window.open(url, '_blank');
+  const url = whatsappLink(generateOrderMessage(cartItems, customerName, customerPhone));
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return url;
 }
 
-/**
- * Open WhatsApp for general enquiry
- */
-export function openWhatsAppChat(message = 'Hi! I have a query about your products.') {
-  const encodedMessage = encodeURIComponent(message);
-  const url = `https://wa.me/${STORE_PHONE}?text=${encodedMessage}`;
-  window.open(url, '_blank');
+export function openWhatsAppChat(message = 'Hi Neerza! I have a question about your products.') {
+  window.open(whatsappLink(message), '_blank', 'noopener,noreferrer');
 }

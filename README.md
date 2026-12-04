@@ -121,3 +121,11 @@ npm run dev           # → http://localhost:5000
 - 📱 +91 82095 24367
 - 📧 neerzicecreamparlour@gmail.com
 - 📸 [@neerzaamulicecream](https://instagram.com/neerzaamulicecream)
+
+## Amul range and pickup availability
+
+The storefront combines the shop's existing inventory with an Amul range in `frontend/src/data/catalog.js`. Products without a shop price or stock entry have a WhatsApp enquiry link. They can be browsed, searched and saved. Existing inventory records take precedence when their category, name and relevant pack size match the range entry. To sell an enquiry item, add it through the existing admin product form with its actual price, pack size and stock.
+
+Product images were sourced from the existing shop, [Amul](https://amul.com/products), and the Sursagar Dairy [ice cream](https://www.sursagardairy.com/Product/Category?categoryId=1) and [dairy](https://www.sursagardairy.com/Product/Category?categoryId=3) catalogs. Cards use a brand placeholder when the exact pack photo is unavailable. The homepage links directly to the shop's Google listing for reviews.
+
+Set `NEXT_PUBLIC_API_URL` to the backend's `/api` URL in Vercel. The frontend requests `/api` through its existing Next.js rewrite. A WhatsApp checkout opens a prefilled pickup request and keeps the cart available while the customer sends it and waits for the shop's confirmation.

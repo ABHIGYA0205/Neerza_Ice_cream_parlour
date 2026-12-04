@@ -10,12 +10,56 @@ import { useWishlist } from '@/context/WishlistContext';
 import { formatPrice, getDiscountedPrice, getStockStatus } from '@/lib/utils';
 import ProductCard from '@/components/products/ProductCard';
 import { productAPI } from '@/lib/api';
+import { canOrder, enrichLiveProduct, rangeProducts } from '@/data/catalog';
+import { productEnquiryLink } from '@/lib/whatsapp';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useEffect } from 'react';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const rangeProduct = rangeProducts.find((product) => product._id === id);
+  return rangeProduct ? <RangeDetail product={rangeProduct} /> : <LiveProductDetail key={id} id={id} />;
+}
+
+function RangeDetail({ product }) {
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const wishlisted = isInWishlist(product._id);
+  const related = rangeProducts.filter((entry) =>
+    entry._id !== product._id && entry.category.slug === product.category.slug &&
+    (!product.format || product.format === entry.format)
+  ).slice(0, 4);
+  const categoryURL = `/products?category=${product.category.slug}`;
+  return (
+    <div className="shop-shell shop-section">
+      <Link className="shop-inline-link" href={categoryURL}><ArrowLeft size={17} /> {product.category.name}</Link>
+      <div className="range-detail">
+        <div className="range-detail-photo">
+          {product.images[0]
+            ? <Image src={product.images[0]} alt={product.name + ' pack'} fill sizes="(max-width: 760px) 95vw, 48vw" preload />
+            : <Image src="/images/logo.png" alt="Amul" width={145} height={65} />}
+        </div>
+        <div>
+          <p className="shop-kicker">Ask for availability</p>
+          <h1>{product.name}</h1>
+          {product.quantity && <p>{product.quantity}</p>}
+          {product.description && <p>{product.description}</p>}
+          <p>Message Neerza for today’s price, available pack sizes and pickup stock.</p>
+          <div className="hero-actions">
+            <a className="shop-button shop-button-primary" href={productEnquiryLink(product)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+            <button type="button" className="shop-button shop-button-outline" onClick={() => toggleWishlist(product)} aria-pressed={wishlisted}>
+              <Heart size={17} fill={wishlisted ? 'currentColor' : 'none'} /> {wishlisted ? 'Saved' : 'Save'}
+            </button>
+          </div>
+          <a className="shop-inline-link mt-5" href={product.source} target="_blank" rel="noopener noreferrer">Amul product range</a>
+        </div>
+      </div>
+      {related.length > 0 && <section className="shop-section"><div className="shop-section-heading"><h2>Explore more</h2></div><div className="shop-product-grid">{related.map((entry) => <ProductCard key={entry._id} product={entry} />)}</div></section>}
+    </div>
+  );
+}
+
+function LiveProductDetail({ id }) {
   const { addToCart, getItemQty, updateQty } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const [selectedImage, setSelectedImage] = useState(0);
@@ -29,13 +73,13 @@ export default function ProductDetailPage() {
     async function fetchProduct() {
       try {
         const { data } = await productAPI.getById(id);
-        setProduct(data);
+        setProduct(enrichLiveProduct(data));
         
         // Fetch related products (same category)
         if (data.category?._id) {
           const relatedRes = await productAPI.getAll({ category: data.category._id, limit: 7 });
           const relatedProducts = relatedRes.data.products || relatedRes.data;
-          setRelated(relatedProducts.filter(p => p._id !== data._id).slice(0, 6));
+          setRelated(relatedProducts.filter(p => p._id !== data._id).slice(0, 6).map(enrichLiveProduct));
         }
       } catch (error) {
         console.error('Product not found');
@@ -69,7 +113,7 @@ export default function ProductDetailPage() {
   const qty = getItemQty(product._id);
   const stockStatus = getStockStatus(product.stock, product.availability);
   const discountedPrice = getDiscountedPrice(product.price, product.discount);
-  const isOutOfStock = stockStatus.color === 'danger';
+  const isOutOfStock = !canOrder(product);
   const wishlisted = isInWishlist(product._id);
   const images = product.images?.length ? product.images : ['/images/icecream.jpeg'];
 
@@ -159,7 +203,7 @@ export default function ProductDetailPage() {
             </h1>
 
             <p className="text-sm text-text-muted mb-4">
-              {product.brand} · {product.quantity}
+              {product.brand}{product.quantity && ` · ${product.quantity}`}
               {product.category?.name && ` · ${product.category.name}`}
             </p>
 
@@ -184,7 +228,7 @@ export default function ProductDetailPage() {
             )}
 
             {/* Nutrition Info */}
-            {product.nutritionInfo && (
+            {product.nutritionInfo && Object.values(product.nutritionInfo).some(Boolean) && (
               <div className="mb-5">
                 <button
                   onClick={() => setShowNutrition(!showNutrition)}
@@ -236,7 +280,7 @@ export default function ProductDetailPage() {
                         </button>
                         <span className="text-base font-bold min-w-[32px] text-center">{qty}</span>
                         <button
-                          onClick={() => updateQty(product._id, qty + 1)}
+                          disabled={qty >= product.stock} onClick={() => updateQty(product._id, qty + 1)}
                           className="w-10 h-10 flex items-center justify-center hover:bg-cream-dark transition-colors"
                         >
                           <Plus size={16} />

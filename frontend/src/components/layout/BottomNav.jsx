@@ -2,15 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid3X3, Search, Heart, ShoppingCart } from 'lucide-react';
+import { Home, Grid3X3, MapPin, Heart, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const tabs = [
   { href: '/', icon: Home, label: 'Home' },
   { href: '/products', icon: Grid3X3, label: 'Products' },
-  { href: '/products?search=true', icon: Search, label: 'Search' },
-  { href: '/#wishlist', icon: Heart, label: 'Wishlist' },
+  { href: '/#about', icon: MapPin, label: 'Visit' },
+  { href: '/wishlist', icon: Heart, label: 'Wishlist' },
   { href: '/cart', icon: ShoppingCart, label: 'Cart' },
 ];
 
@@ -31,6 +31,7 @@ export default function BottomNav() {
               href={tab.href}
               className="flex flex-col items-center justify-center gap-0.5 relative flex-1 py-1"
               id={`bottom-nav-${tab.label.toLowerCase()}`}
+              aria-current={isActive ? 'page' : undefined}
             >
               <motion.div
                 className="relative"

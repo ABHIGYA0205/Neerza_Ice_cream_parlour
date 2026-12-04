@@ -1,8 +1,7 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -24,28 +23,22 @@ export default function PromoBanners() {
           image: b.image
         }));
         setBanners(mapped);
-      } catch (error) {
-        console.error('Failed to load banners', error);
+      } catch {
+        // Optional storefront promos are omitted when the feed is unavailable.
       }
     }
     fetchBanners();
   }, []);
 
-  const next = useCallback(() => {
+  const next = () => {
     if (banners.length === 0) return;
     setCurrent((prev) => (prev + 1) % banners.length);
-  }, [banners.length]);
+  };
 
   const prev = () => {
     if (banners.length === 0) return;
     setCurrent((prev) => (prev - 1 + banners.length) % banners.length);
   };
-
-  useEffect(() => {
-    if (banners.length === 0) return;
-    const timer = setInterval(next, 5000);
-    return () => clearInterval(timer);
-  }, [next, banners.length]);
 
   if (banners.length === 0) return null;
 
@@ -66,7 +59,7 @@ export default function PromoBanners() {
               <motion.div
                 initial={{ scale: 1.05 }}
                 animate={{ scale: 1 }}
-                transition={{ duration: 6, ease: 'easeOut' }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
                 className="absolute inset-0"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
