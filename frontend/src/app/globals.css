@@ -463,6 +463,59 @@ body {
   opacity: 1;
 }
 
+.main-content {
+  position: relative;
+  isolation: isolate;
+}
+
+.shop-ambient {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(32rem, 95svh, 55rem);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 62%, transparent 100%);
+}
+
+.shop-ambient span {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1.2;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--wash) 0%, transparent 70%);
+}
+
+.shop-ambient span:nth-child(1) {
+  --size: clamp(23rem, 50vw, 54rem);
+  --wash: #f5b9c56b;
+  --drift-x: -25%;
+  --drift-y: -14%;
+  --delay: 100ms;
+  top: -16%;
+  left: -18%;
+}
+
+.shop-ambient span:nth-child(2) {
+  --size: clamp(20rem, 42vw, 47rem);
+  --wash: #c9d89a73;
+  --drift-x: 22%;
+  --drift-y: -21%;
+  --delay: 260ms;
+  top: -12%;
+  right: -8%;
+}
+
+.shop-ambient span:nth-child(3) {
+  --size: clamp(19rem, 44vw, 50rem);
+  --wash: #ffdc8d64;
+  --drift-x: -9%;
+  --drift-y: 24%;
+  --delay: 410ms;
+  top: 23%;
+  left: 12%;
+}
+
 /* Mobile bottom padding for bottom nav */
 @media (max-width: 768px) {
   .main-content {
@@ -730,6 +783,12 @@ body {
 /* Storefront motion runs once on entry or follows a customer interaction. */
 .hero-backdrops, .hero-backdrop, .hero-photos { position: absolute; inset: 0; }
 .hero-backdrops { pointer-events: none; }
+.hero-backdrops::after {
+  content: "";
+  position: absolute;
+  inset: -38% -28% 4%;
+  background: radial-gradient(ellipse at 55% 49%, #fff9de91 0%, transparent 54%);
+}
 .hero-backdrop { opacity: 0; background: radial-gradient(ellipse at 54% 32%, #eef0ce 4%, #b9c685 77%); }
 .hero-backdrop[data-color="rose"] { background: radial-gradient(ellipse at 54% 32%, #fde1e7, #e9a6bb 80%); }
 .hero-backdrop[data-color="yellow"] { background: radial-gradient(ellipse at 54% 32%, #fff2c4, #edc775 80%); }
@@ -778,8 +837,18 @@ body {
   from { opacity: .48; translate: 0 var(--reveal-offset, 18px); }
   to { opacity: 1; translate: 0 0; }
 }
+@keyframes storefront-ambient-drift {
+  from { opacity: .42; transform: translate3d(var(--drift-x), var(--drift-y), 0) scale(.84); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes hero-light-drift {
+  from { opacity: .24; transform: translate3d(-19%, 10%, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
+  .shop-ambient span { animation: storefront-ambient-drift 4200ms cubic-bezier(.22,.63,.22,1) var(--delay) both; }
+  .hero-backdrops::after { animation: hero-light-drift 4200ms cubic-bezier(.22,.63,.22,1) both; }
   .hero-copy > * { animation: storefront-rise 670ms cubic-bezier(.2,.8,.24,1) both; }
   .hero-copy > :nth-child(2) { animation-delay: 75ms; }
   .hero-copy > :nth-child(3) { animation-delay: 155ms; }
