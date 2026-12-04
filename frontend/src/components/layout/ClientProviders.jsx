@@ -34,6 +34,13 @@ export default function ClientProviders({ children }) {
           />
           {!isAdmin && <Header />}
           <main className={`flex-1 ${!isAdmin ? 'main-content' : ''}`}>
+            {!isAdmin && (
+              <div key={pathname} className="shop-ambient" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+            )}
             {children}
           </main>
           {!isAdmin && <Footer />}
