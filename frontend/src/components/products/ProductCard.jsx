@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Heart, MessageCircle, Minus, Plus } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
-import { canOrder } from '@/data/catalog';
+import { canOrder, getProductPhoto } from '@/data/catalog';
 import { formatPrice, getDiscountedPrice, getStockStatus } from '@/lib/utils';
 import { productEnquiryLink } from '@/lib/whatsapp';
 import toast from 'react-hot-toast';
@@ -18,7 +18,7 @@ export default function ProductCard({ product }) {
   const orderable = canOrder(product);
   const productPath = `/products/${product._id}`;
   const stockStatus = getStockStatus(product.stock, product.availability);
-  const image = product.images?.[0];
+  const photo = getProductPhoto(product);
 
   function add() {
     addToCart(product);
@@ -29,10 +29,9 @@ export default function ProductCard({ product }) {
     <article className="shop-card">
       <div className="shop-card-picture" data-color={product.category?.color || 'pistachio'}>
         <Link href={productPath} aria-label={product.name} className="shop-card-image">
-          {image ? (
-            <Image src={image} alt="" fill sizes="(max-width: 620px) 45vw, (max-width: 920px) 30vw, 23vw" />
-          ) : <span className="shop-card-no-photo">Amul</span>}
+          <Image src={photo.src} alt="" fill sizes="(max-width: 620px) 45vw, (max-width: 920px) 30vw, 23vw" />
         </Link>
+        {photo.isRange && <span className="shop-photo-label">Amul range photo</span>}
         <button type="button" onClick={() => toggleWishlist(product)} className="shop-card-heart" aria-pressed={wishlisted} aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}>
           <Heart size={19} fill={wishlisted ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>

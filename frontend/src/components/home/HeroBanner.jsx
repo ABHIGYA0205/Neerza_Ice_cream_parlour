@@ -33,7 +33,13 @@ export default function HeroBanner() {
           <a className="shop-button shop-button-outline" href={store.directions} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" /> Get directions</a>
         </div>
       </div>
-      <div className="hero-visual" data-color={flavor.color}>
+      <div className="hero-visual">
+        <div className="hero-backdrops" aria-hidden="true">
+          {flavors.map((option, index) => (
+            <div key={option.color} className="hero-backdrop" data-color={option.color} data-active={index === selected} />
+          ))}
+        </div>
+        <div className="hero-orbit" aria-hidden="true" />
         {flavors.map((option, index) => visited.includes(index) && (
           <div key={option.name} role="img" aria-label={option.alt} aria-hidden={index !== selected}
             className={index === selected ? 'hero-photos is-selected' : 'hero-photos'}>
@@ -55,7 +61,7 @@ export default function HeroBanner() {
         <div className="hero-visual-caption">
           <div>
             <p className="hero-caption-label">Find your favourite</p>
-            <Link className="hero-flavor-link" href={`/products?category=ice-creams&format=${flavor.format}`}>{flavor.title} <MoveUpRight size={17} aria-hidden="true" /></Link>
+            <Link key={flavor.format} className="hero-flavor-link" href={`/products?category=ice-creams&format=${flavor.format}`}>{flavor.title} <MoveUpRight size={17} aria-hidden="true" /></Link>
           </div>
           <div className="flavor-controls" role="group" aria-label="Featured ice cream">
             {flavors.map((option, index) => (

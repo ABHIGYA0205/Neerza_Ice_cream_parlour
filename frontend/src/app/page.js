@@ -26,11 +26,11 @@ export default function HomePage() {
       <FreezerPicks />
       <PromoBanners />
       <section id="categories" className="shop-shell shop-section" aria-labelledby="dairy-title">
-        <div className="shop-section-heading">
+        <div className="shop-section-heading shop-scroll-reveal">
           <div><p className="shop-kicker">The dairy counter</p><h2 id="dairy-title">Everyday Amul.</h2></div>
           <Link className="shop-inline-link" href="/products">Browse the full range <MoveUpRight size={16} aria-hidden="true" /></Link>
         </div>
-        <div className="shop-departments">
+        <div className="shop-departments shop-scroll-grid">
           {homeDepartments.map((department) => (
             <Link href={`/products?category=${department.slug}`} className="department-tile" data-color={department.color} key={department.slug}>
               <div className="department-image">

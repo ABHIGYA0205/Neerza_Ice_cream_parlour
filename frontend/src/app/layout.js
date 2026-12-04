@@ -39,11 +39,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`}>
-      <head>
-        <link rel="icon" href="/images/logo.png" />
-        <link rel="apple-touch-icon" href="/images/logo.png" />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth" className={`${heading.variable} ${body.variable}`}>
       <body className="min-h-screen flex flex-col antialiased">
         <ClientProviders>{children}</ClientProviders>
       </body>

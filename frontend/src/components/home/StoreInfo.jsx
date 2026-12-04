@@ -7,10 +7,10 @@ import { whatsappLink } from '@/lib/whatsapp';
 export default function StoreInfo() {
   return (
     <section id="about" className="shop-shell shop-section store-section" aria-labelledby="visit-title">
-      <div className="store-image">
+      <div className="store-image shop-scroll-reveal">
         <Image src="/images/amul.jpeg" alt="Neerza Amul ice cream parlour storefront in Mansarovar" fill sizes="(max-width: 760px) 100vw, 50vw" />
       </div>
-      <div className="store-copy">
+      <div className="store-copy shop-scroll-reveal">
         <p className="shop-kicker">Visit Neerza</p>
         <h2 id="visit-title">See you in Mansarovar.</h2>
         <address className="store-contact">

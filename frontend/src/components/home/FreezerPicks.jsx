@@ -27,14 +27,14 @@ export default function FreezerPicks() {
 
   return (
     <section className="shop-shell shop-section" aria-labelledby="freezer-title">
-      <div className="shop-section-heading">
+      <div className="shop-section-heading shop-scroll-reveal">
         <div>
           <p className="shop-kicker">Ice cream counter</p>
           <h2 id="freezer-title">{data.live ? 'In the freezer today' : 'Freezer favourites'}</h2>
         </div>
         <Link className="shop-inline-link" href="/products?category=ice-creams">All ice cream <MoveUpRight size={16} aria-hidden="true" /></Link>
       </div>
-      <div className="shop-product-grid">
+      <div className="shop-product-grid shop-scroll-grid">
         {data.products.map((product) => <ProductCard key={product._id} product={product} />)}
       </div>
     </section>

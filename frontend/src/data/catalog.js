@@ -1,8 +1,11 @@
+import { catalogPackPhotos } from './catalog-pack-photos.js';
+
 const AMUL = 'https://amul.com/products';
 const AMUL_SHOP = 'https://shop.amul.com/en/browse/';
 const DAIRY_SOURCE = 'https://www.sursagardairy.com/Product/Category?categoryId=3';
 const ICE_CREAM_SOURCE = 'https://www.sursagardairy.com/Product/Category?categoryId=1';
 const ICE_CREAM_IMAGE = '/images/catalog/ice-cream-4.webp';
+const rangeImage = (key) => `/images/catalog/range/${key}.webp`;
 
 export const catalogDepartments = [
   { slug: 'ice-creams', name: 'Ice cream', image: ICE_CREAM_IMAGE, color: 'pistachio' },
@@ -267,22 +270,40 @@ function slugify(value) {
 export const rangeProducts = productGroups.flatMap(({ category, format, source = AMUL, products }) =>
   products.map(([name, quantity = '', imageNumber, description = '', alias]) => {
     const hasBrand = /^amulya\b/i.test(name);
-    const image = imageNumber ? `/images/catalog/ice-cream-${imageNumber}.webp` : localPackPhotos[slugify(name)];
+    const key = slugify(name);
+    const additionalPhoto = catalogPackPhotos[key];
+    const packImage = imageNumber ? `/images/catalog/ice-cream-${imageNumber}.webp` :
+      additionalPhoto?.image || localPackPhotos[key];
     return {
-      _id: `range-${category}-${slugify(name)}`,
+      _id: `range-${category}-${key}`,
       name: hasBrand ? name : `Amul ${name}`,
       brand: hasBrand ? name.split(' ')[0] : 'Amul',
       quantity,
       format,
       category: departments.get(category),
-      images: image ? [image] : [],
+      images: [packImage || rangeImage(format || category)],
+      imageIsRange: !packImage,
       description,
-      source: imageNumber ? source : image?.includes('/dairy-') ? DAIRY_SOURCE : category === 'ice-creams' ? AMUL : source,
+      source: additionalPhoto?.source ||
+        (imageNumber ? source : packImage?.includes('/dairy-') ? DAIRY_SOURCE : category === 'ice-creams' ? AMUL : source),
       rangeOnly: true,
       alias,
     };
   })
 );
+
+const rangeById = new Map(rangeProducts.map((product) => [product._id, product]));
+
+export function getProductPhoto(product) {
+  const listing = product.rangeOnly ? rangeById.get(product._id) || product : product;
+  const category = listing.category?.slug;
+  const fallback = rangeImage(listing.format || (departments.has(category) ? category : 'cones'));
+  const exactOrRangeImage = listing.images?.[0];
+  return {
+    src: exactOrRangeImage || fallback,
+    isRange: !exactOrRangeImage || Boolean(listing.imageIsRange),
+  };
+}
 
 const productKey = (value) => value.toLowerCase()
   .replace(/^amul\s+/, '')
@@ -306,6 +327,7 @@ export function enrichLiveProduct(product) {
     ...product,
     name: range.name,
     images: product.images?.length ? product.images : range.images,
+    imageIsRange: !product.images?.length && range.imageIsRange,
     description: product.description || range.description,
     category: { ...range.category, ...product.category },
     format: range.format,

@@ -10,7 +10,7 @@ import { useWishlist } from '@/context/WishlistContext';
 import { formatPrice, getDiscountedPrice, getStockStatus } from '@/lib/utils';
 import ProductCard from '@/components/products/ProductCard';
 import { productAPI } from '@/lib/api';
-import { canOrder, enrichLiveProduct, rangeProducts } from '@/data/catalog';
+import { canOrder, enrichLiveProduct, getProductPhoto, rangeProducts } from '@/data/catalog';
 import { productEnquiryLink } from '@/lib/whatsapp';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -30,14 +30,15 @@ function RangeDetail({ product }) {
     (!product.format || product.format === entry.format)
   ).slice(0, 4);
   const categoryURL = `/products?category=${product.category.slug}`;
+  const photo = getProductPhoto(product);
   return (
     <div className="shop-shell shop-section">
       <Link className="shop-inline-link" href={categoryURL}><ArrowLeft size={17} /> {product.category.name}</Link>
       <div className="range-detail">
         <div className="range-detail-photo">
-          {product.images[0]
-            ? <Image src={product.images[0]} alt={product.name + ' pack'} fill sizes="(max-width: 760px) 95vw, 48vw" preload />
-            : <Image src="/images/logo.png" alt="Amul" width={145} height={65} />}
+          <Image src={photo.src} alt={photo.isRange ? 'Amul ' + product.category.name.toLowerCase() + ' range' : product.name}
+            fill sizes="(max-width: 760px) 95vw, 48vw" preload />
+          {photo.isRange && <span className="shop-photo-label">Amul range photo</span>}
         </div>
         <div>
           <p className="shop-kicker">Ask for availability</p>
@@ -115,7 +116,8 @@ function LiveProductDetail({ id }) {
   const discountedPrice = getDiscountedPrice(product.price, product.discount);
   const isOutOfStock = !canOrder(product);
   const wishlisted = isInWishlist(product._id);
-  const images = product.images?.length ? product.images : ['/images/icecream.jpeg'];
+  const photo = getProductPhoto(product);
+  const images = product.images?.length ? product.images : [photo.src];
 
   const handleAddToCart = () => {
     addToCart(product);
@@ -158,12 +160,13 @@ function LiveProductDetail({ id }) {
             <div className="relative aspect-square rounded-2xl overflow-hidden bg-white border border-border mb-3">
               <Image
                 src={images[selectedImage]}
-                alt={product.name}
+                alt={photo.isRange ? 'Amul product range' : product.name}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
                 priority
               />
+              {photo.isRange && <span className="shop-photo-label">Amul range photo</span>}
               {product.discount > 0 && (
                 <span className="absolute top-3 left-3 bg-amul-red text-white text-xs font-bold px-3 py-1 rounded-full">
                   {product.discount}% OFF
