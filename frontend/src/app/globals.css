@@ -488,7 +488,7 @@ body {
 
 .shop-ambient span:nth-child(1) {
   --size: clamp(23rem, 50vw, 54rem);
-  --wash: #f5b9c56b;
+  --wash: #f3adbd8f;
   --drift-x: -25%;
   --drift-y: -14%;
   --delay: 100ms;
@@ -498,7 +498,7 @@ body {
 
 .shop-ambient span:nth-child(2) {
   --size: clamp(20rem, 42vw, 47rem);
-  --wash: #c9d89a73;
+  --wash: #c9d68d91;
   --drift-x: 22%;
   --drift-y: -21%;
   --delay: 260ms;
@@ -508,7 +508,7 @@ body {
 
 .shop-ambient span:nth-child(3) {
   --size: clamp(19rem, 44vw, 50rem);
-  --wash: #ffdc8d64;
+  --wash: #ffd27985;
   --drift-x: -9%;
   --drift-y: 24%;
   --delay: 410ms;
@@ -780,14 +780,14 @@ body {
   .catalog-results > p { flex-basis: 100%; }
   .catalog-results .catalog-select { margin-left: auto; }
 }
-/* Storefront motion runs once on entry or follows a customer interaction. */
-.hero-backdrops, .hero-backdrop, .hero-photos { position: absolute; inset: 0; }
-.hero-backdrops { pointer-events: none; }
+/* Featured product backdrop and motion */
+.hero-backdrops, .hero-backdrop, .hero-photos, .hero-bubbles { position: absolute; inset: 0; }
+.hero-backdrops, .hero-bubbles { pointer-events: none; }
 .hero-backdrops::after {
   content: "";
   position: absolute;
-  inset: -38% -28% 4%;
-  background: radial-gradient(ellipse at 55% 49%, #fff9de91 0%, transparent 54%);
+  inset: -31% -22% 0;
+  background: radial-gradient(ellipse at 50% 36%, #fff9dd 1%, #fff2c589 32%, transparent 66%);
 }
 .hero-backdrop { opacity: 0; background: radial-gradient(ellipse at 54% 32%, #eef0ce 4%, #b9c685 77%); }
 .hero-backdrop[data-color="rose"] { background: radial-gradient(ellipse at 54% 32%, #fde1e7, #e9a6bb 80%); }
@@ -809,6 +809,63 @@ body {
   border: 1px solid #fffdf241;
   border-radius: inherit;
 }
+.hero-bubbles span {
+  position: absolute;
+  width: var(--bubble-size);
+  aspect-ratio: 1;
+  border: 1px solid #fffcddc9;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 25%, #fffcde9c, #fff0c418 72%);
+  box-shadow: inset 0 -4px 12px #fffbde41;
+}
+.hero-bubbles span:nth-child(1) {
+  --bubble-size: clamp(39px, 5vw, 74px);
+  --bubble-travel: 28px, -45px;
+  --bubble-duration: 5.6s;
+  --bubble-delay: -2.3s;
+  top: 22%;
+  left: 7%;
+}
+.hero-bubbles span:nth-child(2) {
+  --bubble-size: clamp(17px, 2.4vw, 36px);
+  --bubble-travel: -13px, -37px;
+  --bubble-duration: 4.8s;
+  --bubble-delay: -1.1s;
+  top: 47%;
+  left: 12%;
+}
+.hero-bubbles span:nth-child(3) {
+  --bubble-size: clamp(31px, 4.4vw, 61px);
+  --bubble-travel: -26px, -47px;
+  --bubble-duration: 6.4s;
+  --bubble-delay: -3.4s;
+  top: 29%;
+  right: 10%;
+}
+.hero-bubbles span:nth-child(4) {
+  --bubble-size: clamp(13px, 1.8vw, 24px);
+  --bubble-travel: 16px, -32px;
+  --bubble-duration: 5.1s;
+  --bubble-delay: -1.5s;
+  top: 58%;
+  right: 8%;
+}
+.hero-motion-toggle {
+  display: none;
+  place-items: center;
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #fff7dd8c;
+  border-radius: 50%;
+  background: #312920d9;
+  color: #fffaf2;
+  cursor: pointer;
+}
+.hero-motion-toggle:hover { background: #312920; }
 .hero-photos { opacity: 0; z-index: 1; pointer-events: none; }
 .hero-photos.is-selected { opacity: 1; z-index: 2; }
 .hero-pack { height: 63%; position: absolute; width: 53%; top: 10%; }
@@ -842,13 +899,23 @@ body {
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes hero-light-drift {
-  from { opacity: .24; transform: translate3d(-19%, 10%, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: .68; transform: translate3d(-27%, 6%, 0) scale(.91); }
+  to { opacity: 1; transform: translate3d(26%, -4%, 0) scale(1.12); }
+}
+@keyframes hero-bubble-float {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--bubble-travel)); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .shop-ambient span { animation: storefront-ambient-drift 4200ms cubic-bezier(.22,.63,.22,1) var(--delay) both; }
-  .hero-backdrops::after { animation: hero-light-drift 4200ms cubic-bezier(.22,.63,.22,1) both; }
+  .hero-backdrops::after { animation: hero-light-drift 5s ease-in-out infinite alternate; }
+  .hero-bubbles span {
+    animation: hero-bubble-float var(--bubble-duration) ease-in-out var(--bubble-delay) infinite alternate;
+  }
+  .hero-motion-toggle { display: grid; }
+  .hero-visual[data-background-paused="true"] .hero-backdrops::after,
+  .hero-visual[data-background-paused="true"] .hero-bubbles span { animation-play-state: paused; }
   .hero-copy > * { animation: storefront-rise 670ms cubic-bezier(.2,.8,.24,1) both; }
   .hero-copy > :nth-child(2) { animation-delay: 75ms; }
   .hero-copy > :nth-child(3) { animation-delay: 155ms; }
