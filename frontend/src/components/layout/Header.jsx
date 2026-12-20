@@ -3,12 +3,16 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
-import { Search, ShoppingCart, Menu, X, Home, ShoppingBag, Grid3X3, MapPin } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Search, Heart, ShoppingCart, Menu, X, Home, ShoppingBag, Grid3X3, MapPin } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useWishlist } from '@/context/WishlistContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Header() {
+  const router = useRouter();
   const { totalItems } = useCart();
+  const { items } = useWishlist();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -16,7 +20,7 @@ export default function Header() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/products?search=${encodeURIComponent(searchQuery.trim())}`;
+      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchOpen(false);
       setSearchQuery('');
     }
@@ -31,21 +35,21 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 glass border-b border-border/50" style={{ boxShadow: 'var(--shadow-nav)' }}>
-        <div className="max-w-7xl mx-auto px-4 h-[66px] flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-50 glass shop-header border-b border-border/50">
+        <div className="shop-shell flex items-center justify-between gap-2 h-[66px] md:h-[74px]">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0 group">
-            <Image src="/images/logo.png" alt="Amul" width={93} height={36} className="h-7 w-auto object-contain" priority />
+          <Link href="/" className="shop-brand flex items-center gap-2 shrink-0 group">
+            <Image src="/images/logo.png" alt="Amul" width={93} height={36} className="h-7 w-auto object-contain" preload />
             <span className="border-l border-border pl-2 leading-tight"><strong className="block font-[family-name:var(--font-heading)] text-xl tracking-tight">Neerza</strong><span className="block text-[11px] font-semibold text-text-muted">Ice Cream Parlour</span></span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="shop-nav hidden md:flex items-center gap-1" aria-label="Main">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="px-3 py-1.5 text-sm font-medium text-text-secondary hover:text-primary hover:bg-primary-50 rounded-lg transition-all duration-200"
+                className="px-2 lg:px-4 py-2 text-sm font-semibold text-text-secondary hover:text-primary"
               >
                 {item.label}
               </Link>
@@ -65,6 +69,9 @@ export default function Header() {
               <Search size={20} className="text-text-secondary" />
             </motion.button>
 
+            <Link href="/wishlist" aria-label="Wishlist" className="hidden md:grid place-items-center p-2 rounded-xl text-text-secondary hover:text-primary hover:bg-primary-50">
+              <Heart size={20} fill={items.length ? 'currentColor' : 'none'} className={items.length ? 'text-primary' : ''} />
+            </Link>
             <Link
               href="/cart"
               className="p-2 rounded-xl hover:bg-primary-50 transition-colors relative group"
@@ -112,7 +119,7 @@ export default function Header() {
               transition={{ duration: 0.25 }}
               className="overflow-hidden border-t border-border/50"
             >
-              <form onSubmit={handleSearch} className="max-w-7xl mx-auto px-4 py-3">
+              <form onSubmit={handleSearch} className="shop-shell py-3">
                 <div className="relative">
                   <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
                   <input

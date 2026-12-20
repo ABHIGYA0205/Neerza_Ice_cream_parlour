@@ -1,26 +1,25 @@
 import Link from 'next/link';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { store } from '@/lib/store';
+import { whatsappLink } from '@/lib/whatsapp';
 
 export default function Footer() {
   return (
-    <footer id="contact" className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white relative overflow-hidden">
-      {/* Decorative blobs */}
-      <div className="absolute top-0 left-1/4 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent/5 rounded-full blur-3xl" />
-
-      <div className="max-w-7xl mx-auto px-4 py-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+    <footer id="contact" className="shop-footer">
+      <div className="shop-shell pt-12 pb-24 md:pb-8">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_.65fr_1fr] gap-8 lg:gap-14">
           {/* Brand */}
           <div>
-            <h3 className="text-xl font-bold font-[family-name:var(--font-heading)] mb-4 text-gradient-blue" style={{ WebkitTextFillColor: 'unset', background: 'linear-gradient(135deg, #60A5FA, #06B6D4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              Neerza Amul Ice Cream Parlour
+            <h3 className="mb-3 text-2xl font-bold tracking-tight font-[family-name:var(--font-heading)]">
+              {store.name}
             </h3>
-            <p className="text-slate-400 text-sm leading-relaxed mb-4">
-              Your trusted destination for premium Amul ice creams and dairy products in Mansarovar, Jaipur. Authorized Amul outlet offering the freshest dairy products.
+            <p className="text-sm leading-relaxed mb-4 text-[#f1d5cc]">
+              Find your favourite Amul ice creams and fresh dairy at our Mansarovar counter.
             </p>
             <div className="flex gap-3">
               <a
                 href="https://www.instagram.com/neerzaamulicecream"
+                aria-label="Neerza on Instagram"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-primary transition-colors"
@@ -32,7 +31,8 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://wa.me/918209524367"
+                href={whatsappLink()}
+                aria-label="Chat with Neerza on WhatsApp"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center hover:bg-[#25D366] transition-colors"
@@ -48,11 +48,11 @@ export default function Footer() {
           <div>
             <h4 className="text-base font-semibold mb-4 text-white">Quick Links</h4>
             <div className="flex flex-col gap-2.5">
-              <Link href="/" className="text-slate-400 text-sm hover:text-primary-light transition-colors">Home</Link>
-              <Link href="/products" className="text-slate-400 text-sm hover:text-primary-light transition-colors">All Products</Link>
-              <Link href="/products?category=ice-creams" className="text-slate-400 text-sm hover:text-primary-light transition-colors">Ice Creams</Link>
-              <Link href="/products?category=milk" className="text-slate-400 text-sm hover:text-primary-light transition-colors">Milk & Dairy</Link>
-              <Link href="/cart" className="text-slate-400 text-sm hover:text-primary-light transition-colors">My Cart</Link>
+              <Link href="/" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Home</Link>
+              <Link href="/products" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">All Products</Link>
+              <Link href="/products?category=ice-creams" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Ice Creams</Link>
+              <Link href="/products?category=milk" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Milk & Dairy</Link>
+              <Link href="/cart" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">My Cart</Link>
             </div>
           </div>
 
@@ -60,21 +60,21 @@ export default function Footer() {
           <div>
             <h4 className="text-base font-semibold mb-4 text-white">Contact Us</h4>
             <div className="flex flex-col gap-3">
-              <a href="https://www.google.com/maps/dir//Amul+ice+Cream+parlor+-+Mansarovar" target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 text-slate-400 text-sm hover:text-white transition-colors">
-                <MapPin size={16} className="shrink-0 mt-0.5 text-primary-light" />
-                <span>Shop 69/396, Madhyam Marg, Mansarovar, Jaipur, Rajasthan 302020</span>
+              <a href={store.directions} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 text-[#f1d5cc] text-sm hover:text-white transition-colors">
+                <MapPin size={16} className="shrink-0 mt-0.5 text-[#ffb9a4]" />
+                <span>{store.address}</span>
               </a>
-              <a href="tel:+918209524367" className="flex items-center gap-2.5 text-slate-400 text-sm hover:text-white transition-colors">
-                <Phone size={16} className="shrink-0 text-primary-light" />
-                <span>+91 82095 24367</span>
+              <a href={store.phoneHref} className="flex items-center gap-2.5 text-[#f1d5cc] text-sm hover:text-white transition-colors">
+                <Phone size={16} className="shrink-0 text-[#ffb9a4]" />
+                <span>{store.phone}</span>
               </a>
-              <a href="mailto:neerzicecreamparlour@gmail.com" className="flex items-center gap-2.5 text-slate-400 text-sm hover:text-white transition-colors">
-                <Mail size={16} className="shrink-0 text-primary-light" />
+              <a href="mailto:neerzicecreamparlour@gmail.com" className="flex items-center gap-2.5 text-[#f1d5cc] text-sm hover:text-white transition-colors [overflow-wrap:anywhere]">
+                <Mail size={16} className="shrink-0 text-[#ffb9a4]" />
                 <span>neerzicecreamparlour@gmail.com</span>
               </a>
-              <div className="flex items-center gap-2.5 text-slate-400 text-sm">
-                <Clock size={16} className="shrink-0 text-primary-light" />
-                <span>Open Daily: 9:00 AM – 10:00 PM</span>
+              <div className="flex items-center gap-2.5 text-[#f1d5cc] text-sm">
+                <Clock size={16} className="shrink-0 text-[#ffb9a4]" />
+                <span>{store.hours}</span>
               </div>
             </div>
           </div>
@@ -82,8 +82,8 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-white/10 mt-10 pt-6 text-center">
-          <p className="text-slate-500 text-xs">
-            © {new Date().getFullYear()} Neerza Amul Ice Cream Parlour. All rights reserved. Authorized Amul Outlet.
+          <p className="text-[#dfbfb7] text-xs">
+            © {new Date().getFullYear()} {store.name}. All rights reserved.
           </p>
         </div>
       </div>
