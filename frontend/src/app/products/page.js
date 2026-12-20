@@ -155,7 +155,7 @@ function ProductsContent({ params }) {
       {inventoryStatus === 'unavailable' && <p className="catalog-note">Live stock is temporarily unavailable. You can still browse and ask the shop on WhatsApp.</p>}
       {filtered.length ? (
         <>
-          <div className="shop-product-grid" id="catalog-results">
+          <div className="shop-product-grid shop-scroll-grid" id="catalog-results">
             {filtered.slice(0, limit).map((product) => <ProductCard key={product._id} product={product} />)}
           </div>
           {limit < filtered.length && <div className="catalog-more"><button type="button" className="shop-button shop-button-outline" aria-controls="catalog-results" onClick={() => setLimit((current) => current + PAGE_SIZE)}>Show more products</button></div>}

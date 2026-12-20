@@ -26,7 +26,7 @@ export default function FreezerPicks() {
   }, []);
 
   return (
-    <section className="shop-shell shop-section" aria-labelledby="freezer-title">
+    <section className="shop-shell shop-section freezer-picks" aria-labelledby="freezer-title">
       <div className="shop-section-heading shop-scroll-reveal">
         <div>
           <p className="shop-kicker">Ice cream counter</p>
