@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useReducer, useEffect } from 'react';
+import { mergeCombo } from '@/lib/combo';
 
 const CartContext = createContext();
 
@@ -39,6 +40,11 @@ function cartReducer(state, action) {
       } else {
         newItems = [...state.items, { ...action.payload, qty: 1 }];
       }
+      return { items: newItems, ...calculateTotals(newItems) };
+    }
+
+    case 'ADD_COMBO': {
+      newItems = mergeCombo(state.items, action.payload);
       return { items: newItems, ...calculateTotals(newItems) };
     }
 
@@ -115,6 +121,7 @@ export function CartProvider({ children }) {
     <CartContext.Provider value={{
       ...state,
       addToCart,
+      addCombo: (lines) => dispatch({ type: 'ADD_COMBO', payload: lines }),
       removeFromCart,
       updateQty,
       clearCart,

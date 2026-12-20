@@ -22,7 +22,7 @@ api.interceptors.request.use((config) => {
 
 // API methods
 export const productAPI = {
-  getAll: (params) => api.get('/products', { params }),
+  getAll: (params, config) => api.get('/products', { ...config, params }),
   getById: (id) => api.get(`/products/${id}`),
   create: (data) => api.post('/products', data),
   update: (id, data) => api.put(`/products/${id}`, data),
