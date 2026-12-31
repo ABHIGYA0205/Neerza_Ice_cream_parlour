@@ -8,6 +8,7 @@ import { Toaster } from 'react-hot-toast';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import WhatsAppFAB from '@/components/layout/WhatsAppFAB';
+import CartBar from '@/components/layout/CartBar';
 import Footer from '@/components/layout/Footer';
 import { usePathname } from 'next/navigation';
 
@@ -44,7 +45,8 @@ export default function ClientProviders({ children }) {
             {children}
           </main>
           {!isAdmin && <Footer />}
-          {!isAdmin && pathname !== '/' && pathname !== '/cart' && <WhatsAppFAB />}
+          {!isAdmin && !['/', '/cart', '/request'].includes(pathname) && <WhatsAppFAB />}
+          {!isAdmin && !['/cart', '/request'].includes(pathname) && <CartBar />}
           {!isAdmin && <BottomNav />}
         </WishlistProvider>
       </CartProvider>

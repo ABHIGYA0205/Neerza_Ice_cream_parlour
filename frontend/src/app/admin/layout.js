@@ -5,12 +5,15 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
+import { requestAPI } from '@/lib/api';
+import './admin.css';
 import {
   LayoutDashboard,
   Package,
   Grid3X3,
   Image as ImageIcon,
-  Warehouse,
+  ToggleRight,
+  PackageSearch,
   LogOut,
   Menu,
   X,
@@ -20,14 +23,19 @@ import { useState } from 'react';
 
 const sidebarLinks = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/admin/inventory', icon: ToggleRight, label: 'Stock' },
+  { href: '/admin/requests', icon: PackageSearch, label: 'Requests' },
   { href: '/admin/products', icon: Package, label: 'Products' },
   { href: '/admin/categories', icon: Grid3X3, label: 'Categories' },
   { href: '/admin/banners', icon: ImageIcon, label: 'Banners' },
-  { href: '/admin/inventory', icon: Warehouse, label: 'Inventory' },
 ];
 
+// The four things used every day, within thumb reach on a phone.
+const bottomLinks = sidebarLinks.slice(0, 4);
+
 export default function AdminLayout({ children }) {
-  const { user, loading, logout, isAdmin } = useAuth();
+  const { user, loading, logout } = useAuth();
+  const [newRequests, setNewRequests] = useState(0);
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -40,6 +48,22 @@ export default function AdminLayout({ children }) {
       router.push('/admin/login');
     }
   }, [user, loading, isLoginPage, router]);
+
+  // Keep the "new requests" badge current while the admin works.
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+    const check = () => requestAPI.getAll()
+      .then(({ data }) => { if (active) setNewRequests(data.newCount); })
+      .catch(() => { /* The badge can wait for the next check. */ });
+    check();
+    const timer = setInterval(check, 60000);
+    window.addEventListener('requests-changed', check);
+    return () => { active = false; clearInterval(timer); window.removeEventListener('requests-changed', check); };
+  }, [user]);
+
+  const badge = (link) => link.href === '/admin/requests' && newRequests > 0 &&
+    <span className="admin-badge" aria-label={`${newRequests} new`}>{newRequests > 99 ? '99+' : newRequests}</span>;
 
   if (isLoginPage) {
     return <>{children}</>;
@@ -82,7 +106,7 @@ export default function AdminLayout({ children }) {
                 }`}
               >
                 <Icon size={18} />
-                {link.label}
+                {link.label} {badge(link)}
               </Link>
             );
           })}
@@ -110,11 +134,11 @@ export default function AdminLayout({ children }) {
       <div className="flex-1 lg:ml-64">
         {/* Mobile header */}
         <header className="lg:hidden sticky top-0 z-20 bg-white border-b border-border px-4 h-14 flex items-center justify-between">
-          <button onClick={() => setSidebarOpen(true)} className="p-2">
+          <button onClick={() => setSidebarOpen(true)} className="p-2" aria-label="Open menu">
             <Menu size={20} />
           </button>
           <Image src="/images/logo.png" alt="Neerza Amul" width={100} height={36} className="h-7 w-auto" />
-          <button onClick={() => { logout(); router.push('/admin/login'); }} className="p-2 text-danger">
+          <button onClick={() => { logout(); router.push('/admin/login'); }} className="p-2 text-danger" aria-label="Log out">
             <LogOut size={18} />
           </button>
         </header>
@@ -126,7 +150,7 @@ export default function AdminLayout({ children }) {
             <div className="lg:hidden fixed top-0 left-0 w-64 h-full bg-white z-50 shadow-2xl">
               <div className="p-5 border-b border-border flex justify-between items-center">
                 <Image src="/images/logo.png" alt="Neerza Amul" width={100} height={36} className="h-7 w-auto" />
-                <button onClick={() => setSidebarOpen(false)}><X size={20} /></button>
+                <button onClick={() => setSidebarOpen(false)} className="p-2" aria-label="Close menu"><X size={20} /></button>
               </div>
               <nav className="p-3 space-y-1">
                 {sidebarLinks.map((link) => {
@@ -144,7 +168,7 @@ export default function AdminLayout({ children }) {
                       }`}
                     >
                       <Icon size={18} />
-                      {link.label}
+                      {link.label} {badge(link)}
                     </Link>
                   );
                 })}
@@ -162,9 +186,19 @@ export default function AdminLayout({ children }) {
         )}
 
         {/* Page content */}
-        <main className="p-4 md:p-6 max-w-6xl mx-auto">
+        <main className="p-4 pb-28 md:p-6 lg:pb-6 max-w-6xl mx-auto">
           {children}
         </main>
+        <nav className="admin-bottom" aria-label="Quick links">
+          {bottomLinks.map((link) => {
+            const Icon = link.icon;
+            return (
+              <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined}>
+                <Icon size={21} aria-hidden="true" /> {link.label} {badge(link)}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

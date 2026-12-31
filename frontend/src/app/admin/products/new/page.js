@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Upload } from "lucide-react";
 import Link from "next/link";
-import { uploadAPI, productAPI, categoryAPI } from "@/lib/api";
+import { productAPI, categoryAPI } from "@/lib/api";
 import toast from "react-hot-toast";
+import { uploadPhoto, uploadedMessage } from '@/lib/upload-photo';
 import Image from "next/image";
 
 export default function NewProductPage() {
@@ -54,7 +55,6 @@ export default function NewProductPage() {
       return;
     }
     try {
-      console.log(formData);
       await productAPI.create(formData);
       toast.success("Product created successfully!");
       router.push("/admin/products");
@@ -67,18 +67,13 @@ export default function NewProductPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const fd = new FormData();
-    fd.append("image", file);
-
     const toastId = toast.loading("Uploading image...");
     try {
-      const res = await uploadAPI.single(fd);
-      console.log("Cloudinary URL:", res.data.url);
-      // Assuming product uses 'images' array in backend
-      setFormData((prev) => ({ ...prev, images: [res.data.url] }));
-      toast.success("Image uploaded successfully", { id: toastId });
+      const { url, small } = await uploadPhoto(file);
+      setFormData((prev) => ({ ...prev, images: [url] }));
+      toast[small ? 'error' : 'success'](uploadedMessage(small), { id: toastId, duration: small ? 6000 : 2000 });
     } catch (err) {
-      toast.error("Failed to upload image", { id: toastId });
+      toast.error('Photo not uploaded. Please try again.', { id: toastId });
     }
   };
 
@@ -251,10 +246,10 @@ export default function NewProductPage() {
               <>
                 <Upload size={32} className="mx-auto text-text-muted mb-3" />
                 <p className="text-sm font-medium text-text-primary mb-1">
-                  Drop image here or click to upload
+                  Tap to take or choose a photo
                 </p>
                 <p className="text-xs text-text-muted">
-                  JPEG, PNG, WebP up to 5MB
+                  A clear phone photo works best
                 </p>
               </>
             )}

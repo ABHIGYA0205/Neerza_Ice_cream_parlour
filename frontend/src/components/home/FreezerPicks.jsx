@@ -11,16 +11,19 @@ import ProductCard from '@/components/products/ProductCard';
 const picks = ['range-ice-creams-pista-kulfi', 'range-ice-creams-chocolate-brownie-cup', 'range-ice-creams-blackcurrant-tricone', 'range-ice-creams-tru-tender-coconut-ice-cream-tub'];
 const rangePicks = picks.map((id) => rangeProducts.find((product) => product._id === id));
 
-async function fetchIceCream() {
-  const { data } = await productAPI.getAll({ availability: true, limit: 500 }, { timeout: 15000 });
-  return (data.products || data)
+const iceCreamOnly = (products) => products
     .filter((product) => product.category?.slug === 'ice-creams' && canOrder(product))
     .sort((a, b) => Number(Boolean(b.isFeatured || b.isBestSeller)) - Number(Boolean(a.isFeatured || a.isBestSeller)))
     .map(enrichLiveProduct);
+
+async function fetchIceCream() {
+  const { data } = await productAPI.getAll({ availability: true, limit: 500 }, { timeout: 40000 });
+  return iceCreamOnly(data.products || data);
 }
 
-export default function FreezerPicks() {
-  const [products, setProducts] = useState(null);
+export default function FreezerPicks({ initialShop }) {
+  // null means we do not know yet. Start from the server's cached copy when there is one.
+  const [products, setProducts] = useState(() => (initialShop ? iceCreamOnly(initialShop.products) : null));
   const [attempt, setAttempt] = useState(0);
   const live = Boolean(products?.length);
 
@@ -28,7 +31,7 @@ export default function FreezerPicks() {
     let active = true;
     fetchIceCream()
       .then((items) => { if (active) setProducts(items); })
-      .catch(() => { if (active) setProducts([]); });
+      .catch(() => { if (active) setProducts((current) => current || []); });
     return () => { active = false; };
   }, [attempt]);
 

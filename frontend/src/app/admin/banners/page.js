@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Trash2, Plus, GripVertical, Image as ImageIcon, Upload, Check, X, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { bannerAPI, uploadAPI } from '@/lib/api';
+import { bannerAPI } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { uploadPhoto, uploadedMessage } from '@/lib/upload-photo';
 
 const sampleBanners = [
   { _id: 'b1', title: 'Summer Special', subtitle: 'Cool down with premium ice cream', image: '/images/icecream.jpeg', isActive: true },
@@ -76,16 +77,13 @@ export default function AdminBannersPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const fd = new FormData();
-    fd.append('image', file);
-
     const toastId = toast.loading('Uploading image...');
     try {
-      const res = await uploadAPI.single(fd);
-      setFormData((prev) => ({ ...prev, image: res.data.url }));
-      toast.success('Image uploaded successfully', { id: toastId });
+      const { url, small } = await uploadPhoto(file);
+      setFormData((prev) => ({ ...prev, image: url }));
+      toast[small ? 'error' : 'success'](uploadedMessage(small), { id: toastId, duration: small ? 6000 : 2000 });
     } catch (err) {
-      toast.error('Failed to upload image', { id: toastId });
+      toast.error('Photo not uploaded. Please try again.', { id: toastId });
     }
   };
 

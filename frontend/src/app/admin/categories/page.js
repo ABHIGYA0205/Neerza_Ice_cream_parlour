@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Plus, Edit, Trash2, Grid3X3, Upload } from 'lucide-react';
-import { categoryAPI, uploadAPI } from '@/lib/api';
+import { categoryAPI } from '@/lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { uploadPhoto, uploadedMessage } from '@/lib/upload-photo';
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -29,15 +30,14 @@ export default function AdminCategoriesPage() {
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const fd = new FormData();
-    fd.append('image', file);
+
     const toastId = toast.loading('Uploading image...');
     try {
-      const res = await uploadAPI.single(fd);
-      setFormData(prev => ({ ...prev, image: res.data.url }));
-      toast.success('Image uploaded', { id: toastId });
+      const { url, small } = await uploadPhoto(file);
+      setFormData(prev => ({ ...prev, image: url }));
+      toast[small ? 'error' : 'success'](uploadedMessage(small), { id: toastId, duration: small ? 6000 : 2000 });
     } catch (err) {
-      toast.error('Upload failed', { id: toastId });
+      toast.error('Photo not uploaded. Please try again.', { id: toastId });
     }
   };
 

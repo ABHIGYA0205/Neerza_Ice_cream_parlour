@@ -2,9 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight, MoveUpRight } from 'lucide-react';
-import { bannerAPI } from '@/lib/api';
 import './promos.css';
 
 // The original artwork contains embedded text and, in two cases, two stacked ads.
@@ -15,20 +14,8 @@ const artwork = {
   '/uploads/1780217114444-845138660.png': { crop: 'right', category: 'lassi-beverages' },
 };
 
-export default function PromoBanners() {
-  const [banners, setBanners] = useState([]);
+export default function PromoBanners({ initialBanners: banners }) {
   const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    bannerAPI.getAll().then(({ data }) => {
-      const promotions = data.banners || data;
-      if (active && Array.isArray(promotions)) setBanners(promotions);
-    }).catch(() => {
-      // The rest of the shop is available even when there are no promotions.
-    });
-    return () => { active = false; };
-  }, []);
 
   if (!banners.length) return null;
   const banner = banners[current];

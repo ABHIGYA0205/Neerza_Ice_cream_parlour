@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Plus, Search, Edit, Trash2, Eye, Package } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Package } from 'lucide-react';
 import { productAPI } from '@/lib/api';
 import { formatPrice, getStockStatus } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -11,8 +11,6 @@ import toast from 'react-hot-toast';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -21,12 +19,10 @@ export default function AdminProductsPage() {
 
   async function fetchProducts() {
     try {
-      const { data } = await productAPI.getAll();
+      const { data } = await productAPI.getAll({ limit: 500 });
       setProducts(data.products || data);
     } catch (error) {
       toast.error('Failed to load products');
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -35,7 +31,7 @@ export default function AdminProductsPage() {
   );
 
   const handleDelete = async (id) => {
-    if (confirm('Are you sure you want to delete this product?')) {
+    if (confirm('Delete this product forever? To only hide it for now, press Cancel and switch it off in Stock.')) {
       try {
         await productAPI.delete(id);
         setProducts(products.filter((p) => p._id !== id));
@@ -105,13 +101,10 @@ export default function AdminProductsPage() {
                   <td className="px-4 py-3"><span className={stock.className}>{stock.label}</span></td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <Link href={`/admin/products/${product._id}`} className="p-2 rounded-lg hover:bg-cream transition-colors text-text-muted" title="Edit product">
-                        <Eye size={16} />
-                      </Link>
-                      <Link href={`/admin/products/${product._id}`} className="p-2 rounded-lg hover:bg-cream transition-colors text-text-muted">
+                      <Link href={`/admin/products/${product._id}`} className="p-2 rounded-lg hover:bg-cream transition-colors text-text-muted" aria-label={`Edit ${product.name}`}>
                         <Edit size={16} />
                       </Link>
-                      <button onClick={() => handleDelete(product._id)} className="p-2 rounded-lg hover:bg-danger-light transition-colors text-text-muted hover:text-danger">
+                      <button onClick={() => handleDelete(product._id)} className="p-2 rounded-lg hover:bg-danger-light transition-colors text-text-muted hover:text-danger" aria-label={`Delete ${product.name}`}>
                         <Trash2 size={16} />
                       </button>
                     </div>
@@ -149,11 +142,11 @@ export default function AdminProductsPage() {
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-sm font-bold text-text-primary">{formatPrice(product.price)}</span>
                   <div className="flex gap-1">
-                    <Link href={`/admin/products/${product._id}`} className="p-1.5 rounded-lg hover:bg-cream text-text-muted">
-                      <Edit size={14} />
+                    <Link href={`/admin/products/${product._id}`} className="p-2.5 rounded-lg hover:bg-cream text-text-muted" aria-label={`Edit ${product.name}`}>
+                      <Edit size={18} />
                     </Link>
-                    <button onClick={() => handleDelete(product._id)} className="p-1.5 rounded-lg hover:bg-danger-light text-text-muted hover:text-danger">
-                      <Trash2 size={14} />
+                    <button onClick={() => handleDelete(product._id)} className="p-2.5 rounded-lg hover:bg-danger-light text-text-muted hover:text-danger" aria-label={`Delete ${product.name}`}>
+                      <Trash2 size={18} />
                     </button>
                   </div>
                 </div>

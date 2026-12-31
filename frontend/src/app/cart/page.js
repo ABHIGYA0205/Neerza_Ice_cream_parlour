@@ -1,12 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, ArrowLeft, MessageCircle, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice, getDiscountedPrice } from '@/lib/utils';
 import { openWhatsAppOrder } from '@/lib/whatsapp';
+import { productAPI } from '@/lib/api';
+import { canOrder, getProductPhoto } from '@/data/catalog';
+import { cleanPhone, saveCustomer, savedCustomer, validPhone } from '@/lib/customer';
+import ProductPhoto from '@/components/products/ProductPhoto';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 
@@ -16,6 +19,23 @@ export default function CartPage() {
   const [draftLink, setDraftLink] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [available, setAvailable] = useState(null);
+
+  // A saved cart can be days old, so check what is still available.
+  useEffect(() => {
+    let active = true;
+    productAPI.getAll({ limit: 500 }).then(({ data }) => {
+      if (active) setAvailable(new Set((data.products || data).filter(canOrder).map((product) => product._id)));
+    }).catch(() => { /* The shop confirms stock on WhatsApp anyway. */ });
+    return () => { active = false; };
+  }, []);
+
+  function openOrderForm() {
+    const saved = savedCustomer();
+    setCustomerName((current) => current || saved.name);
+    setCustomerPhone((current) => current || saved.phone);
+    setShowOrderModal(true);
+  }
 
   const handleWhatsAppOrder = (e) => {
     e.preventDefault();
@@ -23,16 +43,19 @@ export default function CartPage() {
       toast.error('Please enter your name and phone number');
       return;
     }
-    const phone = customerPhone.replace(/[\s().-]/g, '');
-    if (!/^\+?\d{10,15}$/.test(phone)) {
+    const phone = cleanPhone(customerPhone);
+    if (!validPhone(phone)) {
       toast.error('Please enter a valid phone number');
       return;
     }
 
     const link = openWhatsAppOrder(items, customerName.trim(), phone);
+    saveCustomer(customerName.trim(), phone);
     setDraftLink(link);
     setShowOrderModal(false);
   };
+
+  const gone = available ? items.filter((item) => !available.has(item._id)) : [];
 
   // Empty Cart
   if (items.length === 0) {
@@ -86,6 +109,14 @@ export default function CartPage() {
           </div>
         )}
 
+        {gone.length > 0 && (
+          <div role="alert" className="catalog-note">
+            <p className="font-bold">{gone.length === 1 ? `${gone[0].name} is not available now` : `${gone.length} items are not available now`}</p>
+            <p>Remove {gone.length === 1 ? 'it' : 'them'} to order the rest.</p>
+            <button type="button" className="mt-1 font-semibold underline" onClick={() => gone.forEach((item) => removeFromCart(item._id))}>Remove unavailable items</button>
+          </div>
+        )}
+
         {/* Cart Items */}
         <div className="flex flex-col gap-3 mb-6">
           <AnimatePresence>
@@ -102,13 +133,7 @@ export default function CartPage() {
                 >
                   {/* Image */}
                   <Link href={`/products/${item._id}`} className="relative w-20 h-20 rounded-lg overflow-hidden bg-cream shrink-0">
-                    <Image
-                      src={item.images?.[0] || '/images/icecream.jpeg'}
-                      alt={item.name}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
+                    <ProductPhoto photo={getProductPhoto(item)} alt="" sizes="80px" className="object-contain" />
                   </Link>
 
                   {/* Info */}
@@ -183,8 +208,9 @@ export default function CartPage() {
         {/* Order Button */}
         <motion.button
           whileTap={{ scale: 0.98 }}
-          onClick={() => setShowOrderModal(true)}
-          className="w-full py-4 rounded-2xl font-bold text-white text-base flex items-center justify-center gap-2 shadow-lg"
+          onClick={openOrderForm}
+          disabled={gone.length > 0}
+          className="w-full py-4 rounded-2xl font-bold text-white text-base flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
           style={{ background: '#24613a' }}
           id="order-whatsapp-btn"
         >

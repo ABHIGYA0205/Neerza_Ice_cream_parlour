@@ -10,24 +10,22 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
-    try {
-      const token = localStorage.getItem('adminToken');
-      if (!token) {
-        setLoading(false);
-        return;
+    async function checkAuth() {
+      // The server can take a while to wake up. Only a real "no" signs the admin out.
+      for (let attempt = 0; attempt < 3 && localStorage.getItem('adminToken'); attempt += 1) {
+        try {
+          const { data } = await authAPI.getMe();
+          setUser(data);
+          break;
+        } catch (error) {
+          if ([401, 403].includes(error.response?.status)) localStorage.removeItem('adminToken');
+          else await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
       }
-      const { data } = await authAPI.getMe();
-      setUser(data);
-    } catch {
-      localStorage.removeItem('adminToken');
-    } finally {
       setLoading(false);
     }
-  };
+    checkAuth();
+  }, []);
 
   const login = async (email, password) => {
     const { data } = await authAPI.login({ email, password });

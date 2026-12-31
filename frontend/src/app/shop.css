@@ -1,0 +1,83 @@
+/* Product cards: requests, offers and sold out */
+.card-request {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 0 14px; border-radius: 20px;
+  border: 1.5px solid #b9505a; color: #98212b; font-weight: 750; font-size: .88rem;
+}
+.card-request:hover { background: #fbe9e6; }
+.shop-card-footer > .card-request:only-child { flex: 1; }
+.shop-card-offer { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 20px; background: #2f6b3f; color: #fff; font-size: .74rem; font-weight: 800; }
+.shop-card[data-sold-out="true"] .shop-card-image { filter: grayscale(.75); opacity: .65; }
+
+/* Requests */
+.request-banner { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 10px 34px; padding: clamp(22px, 3.6vw, 42px); border-radius: 26px; background: #ffe3bd; }
+.request-banner h2 { font-family: var(--font-heading); font-size: clamp(1.75rem, 3.3vw, 2.6rem); font-weight: 770; letter-spacing: -.04em; line-height: 1.03; }
+.request-banner p { margin-top: 8px; }
+.request-banner-form { display: flex; gap: 8px; padding: 6px; border-radius: 40px; background: #fffdf8; }
+.request-banner-form input { flex: 1; min-width: 0; padding: 0 14px; border-radius: 30px; }
+.request-banner > .shop-inline-link { grid-column: 2; font-size: .9rem; padding-left: 20px; }
+.request-page { display: grid; grid-template-columns: .85fr 1fr; gap: clamp(24px, 5vw, 70px); align-items: start; }
+.request-intro h1 { font-family: var(--font-heading); font-weight: 770; font-size: clamp(2.1rem, 4.4vw, 3.7rem); letter-spacing: -.046em; line-height: 1; margin-block: 10px 14px; }
+.request-intro ol { display: grid; gap: 13px; margin-top: 24px; font-weight: 650; }
+.request-intro li { display: flex; align-items: center; gap: 12px; }
+.request-intro li span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #ffe3bd; color: #7c1d27; font-weight: 800; }
+.request-card { padding: clamp(18px, 3vw, 34px); border: 1px solid #ecdfd0; border-radius: 24px; background: #fffdf8; }
+.request-card label { display: block; margin: 0 0 6px; font-weight: 700; font-size: .93rem; }
+.request-card label b { color: #ac2330; }
+.request-card label small { font-weight: 500; color: var(--color-text-muted); }
+.request-card input { width: 100%; min-height: 50px; padding: 10px 14px; margin-bottom: 16px; border: 1px solid #d9c8b6; border-radius: 13px; background: #fff; font-size: 1rem; }
+.request-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.request-card > .shop-button { width: 100%; min-height: 54px; font-size: 1rem; }
+.request-card > .shop-button:disabled { opacity: .7; }
+.request-chat { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; margin-top: 8px; color: #27613a; font-weight: 750; }
+.request-chat:hover { text-decoration: underline; }
+.request-privacy { text-align: center; color: var(--color-text-muted); font-size: .82rem; }
+.request-error { margin-bottom: 14px; padding: 11px 14px; border-radius: 12px; background: #fbe3e0; color: #7c1a24; font-weight: 650; }
+.request-done { text-align: center; outline: none; }
+.request-done h2 { font-family: var(--font-heading); font-size: 2rem; font-weight: 770; letter-spacing: -.03em; margin-block: 8px 6px; }
+.request-tick { width: 84px; margin-inline: auto; fill: none; stroke: #2f7a45; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cart bar, open status, loading */
+.cart-bar { display: none; }
+.open-now { display: inline-flex; align-items: center; gap: 7px; }
+.open-now i { width: 9px; height: 9px; border-radius: 50%; background: #a78f80; }
+.open-now[data-open="true"] i { background: #2f8a4b; }
+.shop-loading { min-height: 55vh; display: grid; place-content: center; text-align: center; color: var(--color-text-muted); font-weight: 650; }
+.shop-loading span { font-size: 3rem; }
+
+@media (max-width: 760px) {
+  .request-page, .request-banner { grid-template-columns: 1fr; }
+  .request-banner { gap: 16px; }
+  .request-banner > .shop-inline-link { grid-column: 1; padding-left: 0; justify-content: center; }
+  .request-intro ol { gap: 9px; margin-top: 16px; }
+  .shop-card-footer { flex-wrap: wrap; }
+  .catalog-help .shop-button { width: 100%; }
+}
+@media (max-width: 460px) {
+  .request-pair { grid-template-columns: 1fr; }
+  .request-banner-form { flex-direction: column; border-radius: 22px; }
+  .request-banner-form input { min-height: 48px; }
+}
+@media (max-width: 767px) {
+  .cart-bar { display: block; position: fixed; z-index: 45; left: 12px; right: 12px; bottom: 74px; }
+  .cart-bar a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 17px; background: #2f6b3f; color: #fff; box-shadow: 0 9px 24px #16321f4d; font-weight: 700; }
+  .cart-bar strong { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+}
+@keyframes cart-bar-in { from { opacity: 0; transform: translateY(70px); } }
+@keyframes card-pop-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes tick-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes open-pulse { 70%, 100% { box-shadow: 0 0 0 8px #2f8a4b00; } }
+@keyframes scoop-bob { 50% { transform: translateY(-12px) rotate(8deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-pop > * { animation: card-pop-in 420ms cubic-bezier(.2,.75,.28,1.1) backwards; }
+  .catalog-pop > :nth-child(2) { animation-delay: 50ms; }
+  .catalog-pop > :nth-child(3) { animation-delay: 100ms; }
+  .catalog-pop > :nth-child(4) { animation-delay: 150ms; }
+  .catalog-pop > :nth-child(n + 5) { animation-delay: 190ms; }
+  .request-tick > * { stroke-dasharray: 1; animation: tick-draw 520ms ease-out both; }
+  .request-tick path { animation-delay: 380ms; }
+  .open-now[data-open="true"] i { box-shadow: 0 0 0 0 #2f8a4b80; animation: open-pulse 1.9s ease-out infinite; }
+  .shop-loading span { animation: scoop-bob 900ms ease-in-out infinite; }
+  .cart-bar { animation: cart-bar-in 380ms cubic-bezier(.2,.75,.28,1.15); }
+  .cart-bar span { animation: quantity-pop 240ms ease; }
+}

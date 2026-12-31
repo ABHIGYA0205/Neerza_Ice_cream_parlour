@@ -20,6 +20,17 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Pages are cached for speed, so tell the website when the shop changes.
+const shopData = /^\/(products|categories|banners|range)/;
+api.interceptors.response.use((response) => {
+  const { method, url, headers } = response.config;
+  if (typeof window !== 'undefined' && method !== 'get' && shopData.test(url)) {
+    fetch('/refresh-shop', { method: 'POST', headers: { Authorization: headers.Authorization || '' }, keepalive: true })
+      .catch(() => { /* The cached copy also expires by itself after a minute. */ });
+  }
+  return response;
+});
+
 // API methods
 export const productAPI = {
   getAll: (params, config) => api.get('/products', { ...config, params }),
@@ -28,7 +39,26 @@ export const productAPI = {
   update: (id, data) => api.put(`/products/${id}`, data),
   delete: (id) => api.delete(`/products/${id}`),
   bulkStock: (updates) => api.patch('/products/bulk-stock', { updates }),
+  setAvailability: (ids, availability) => api.patch('/products/availability', { ids, availability }),
 };
+
+// Amul range items the shop has removed from its site
+export const rangeAPI = {
+  getHidden: () => api.get('/range/hidden'),
+  hide: (ids) => api.patch('/range/hidden', { hide: ids }),
+  show: (ids) => api.patch('/range/hidden', { show: ids }),
+};
+
+// Products customers have asked the shop to get
+export const requestAPI = {
+  create: (data) => api.post('/requests', data, { timeout: 40000 }),
+  getAll: () => api.get('/requests'),
+  setStatus: (id, status) => api.patch(`/requests/${id}`, { status }),
+  delete: (id) => api.delete(`/requests/${id}`),
+};
+
+// The API server sleeps when idle. Call this early so it is awake when needed.
+export const wakeServer = () => { api.get('/health').catch(() => {}); };
 
 export const categoryAPI = {
   getAll: () => api.get('/categories'),
@@ -45,27 +75,13 @@ export const bannerAPI = {
   delete: (id) => api.delete(`/banners/${id}`),
 };
 
-export const reviewAPI = {
-  getAll: () => api.get('/reviews'),
-  getByProduct: (productId) => api.get(`/reviews/${productId}`),
-  create: (data) => api.post('/reviews', data),
-};
-
 export const authAPI = {
   login: (data) => api.post('/auth/login', data),
   getMe: () => api.get('/auth/me'),
 };
 
-export const analyticsAPI = {
-  track: (data) => api.post('/analytics/track', data),
-  dashboard: () => api.get('/analytics/dashboard'),
-};
-
 export const uploadAPI = {
   single: (formData) => api.post('/upload', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  }),
-  multiple: (formData) => api.post('/upload/multiple', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   }),
 };

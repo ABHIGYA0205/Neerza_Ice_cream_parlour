@@ -1,5 +1,6 @@
 import localFont from 'next/font/local';
 import './globals.css';
+import './shop.css';
 import ClientProviders from '@/components/layout/ClientProviders';
 
 const heading = localFont({
