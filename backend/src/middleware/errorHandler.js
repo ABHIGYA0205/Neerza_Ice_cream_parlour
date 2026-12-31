@@ -1,5 +1,6 @@
 const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  console.error(err);
+  let statusCode = err.status || (res.statusCode === 200 ? 500 : res.statusCode);
   let message = err.message;
 
   // Mongoose bad ObjectId
@@ -27,10 +28,7 @@ const errorHandler = (err, req, res, next) => {
     message = 'File size exceeds 5MB limit';
   }
 
-  res.status(statusCode).json({
-    message,
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
-  });
+  res.status(statusCode).json({ message });
 };
 
 module.exports = errorHandler;

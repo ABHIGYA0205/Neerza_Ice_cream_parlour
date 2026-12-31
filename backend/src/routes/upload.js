@@ -25,7 +25,6 @@ router.post(
       console.error("UPLOAD ERROR:", err);
       res.status(500).json({
         message: err.message,
-        stack: err.stack,
       });
     }
   }

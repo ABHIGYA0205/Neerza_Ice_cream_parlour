@@ -17,6 +17,8 @@ const bannerRoutes = require('./routes/banners');
 const reviewRoutes = require('./routes/reviews');
 const analyticsRoutes = require('./routes/analytics');
 const uploadRoutes = require('./routes/upload');
+const requestRoutes = require('./routes/requests');
+const rangeRoutes = require('./routes/range');
 
 const app = express();
 
@@ -51,7 +53,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 // Serve uploaded files
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads'), { maxAge: '30d', immutable: true }));
 
 // API routes
 app.use('/api/auth', authRoutes);
@@ -61,22 +63,14 @@ app.use('/api/banners', bannerRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/requests', requestRoutes);
+app.use('/api/range', rangeRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', store: config.storeName });
 });
 
-app.use((err, req, res, next) => {
-  console.error("========== ERROR ==========");
-  console.error(err);
-  console.error("===========================");
-
-  res.status(err.status || 500).json({
-    message: err.message,
-    stack: err.stack,
-  });
-});
 // Error handler
 app.use(errorHandler);
 
