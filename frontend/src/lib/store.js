@@ -1,5 +1,7 @@
 export const store = {
   name: 'Neerza Amul Ice Cream Parlour',
+  // The website's own address. Change it here if you buy a domain.
+  url: 'https://neerza-ice-cream-parlour.vercel.app',
   area: 'Mansarovar, Jaipur',
   address: 'Shop 69/396, Madhyam Marg, Mansarovar Sector 6, Jaipur 302020',
   hours: 'Daily, 9 AM – 10 PM',

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { categoryAPI, productAPI, rangeAPI } from './api';
 
 /**
- * Starts from the server's cached copy, then quietly checks live stock.
+ * Starts from the server's cached copy, then quietly checks for changes.
  * status: 'loading' (nothing to show yet), 'cached', 'live' or 'unavailable'.
  */
 export function useShop(initial) {

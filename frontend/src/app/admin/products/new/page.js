@@ -19,7 +19,6 @@ export default function NewProductPage() {
     quantity: "",
     brand: "Amul",
     category: "",
-    stock: "",
     availability: true,
     isFeatured: false,
     isBestSeller: false,
@@ -166,7 +165,7 @@ export default function NewProductPage() {
 
         <div className="bg-white rounded-2xl border border-border p-5 mb-4">
           <h3 className="text-base font-semibold text-text-primary mb-4">
-            Pricing & Stock
+            Price & Size
           </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -209,20 +208,6 @@ export default function NewProductPage() {
                 onChange={handleChange}
                 placeholder="e.g. 500ml, 200g"
                 className="w-full px-4 py-3 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amul-red/20 focus:border-amul-red"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-text-primary mb-1 block">
-                Stock Count
-              </label>
-              <input
-                name="stock"
-                type="number"
-                value={formData.stock}
-                onChange={handleChange}
-                placeholder="0"
-                className="w-full px-4 py-3 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amul-red/20 focus:border-amul-red"
-                min="0"
               />
             </div>
           </div>

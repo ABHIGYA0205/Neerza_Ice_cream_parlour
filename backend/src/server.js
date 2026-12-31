@@ -19,6 +19,8 @@ const analyticsRoutes = require('./routes/analytics');
 const uploadRoutes = require('./routes/upload');
 const requestRoutes = require('./routes/requests');
 const rangeRoutes = require('./routes/range');
+const orderRoutes = require('./routes/orders');
+const alertRoutes = require('./routes/alerts');
 
 const app = express();
 
@@ -65,6 +67,8 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/requests', requestRoutes);
 app.use('/api/range', rangeRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/alerts', alertRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

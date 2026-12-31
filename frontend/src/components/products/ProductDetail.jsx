@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
-import { formatPrice, getDiscountedPrice, getStockStatus } from '@/lib/utils';
+import { formatPrice, getDiscountedPrice, MAX_QTY } from '@/lib/utils';
 import { productAPI } from '@/lib/api';
 import { canOrder, enrichLiveProduct, getProductPhoto } from '@/data/catalog';
 import { requestLink, whatsappLink } from '@/lib/whatsapp';
@@ -74,7 +74,7 @@ function LiveProductDetail({ id, initialProduct }) {
   const [product, setProduct] = useState(initialProduct);
   const [loading, setLoading] = useState(!initialProduct);
 
-  // Show the cached copy at once, then check today's price and stock.
+  // Show the cached copy at once, then check today's price.
   useEffect(() => {
     let active = true;
     productAPI.getById(id)
@@ -105,9 +105,8 @@ function LiveProductDetail({ id, initialProduct }) {
   }
 
   const qty = getItemQty(product._id);
-  const stockStatus = getStockStatus(product.stock, product.availability);
   const discountedPrice = getDiscountedPrice(product.price, product.discount);
-  const isOutOfStock = !canOrder(product);
+  const orderable = canOrder(product);
   const wishlisted = isInWishlist(product._id);
   const photo = getProductPhoto(product);
   const images = product.images?.length ? product.images : [photo.src];
@@ -192,7 +191,7 @@ function LiveProductDetail({ id, initialProduct }) {
             transition={{ duration: 0.3, delay: 0.1 }}
             className="flex flex-col"
           >
-            <span className={stockStatus.className + ' self-start mb-2'}>{stockStatus.label}</span>
+            {!orderable && <span className="badge-off self-start mb-2">Not available</span>}
 
             <h1 className="text-2xl md:text-3xl font-bold text-text-primary font-[family-name:var(--font-heading)] mb-1">
               {product.name}
@@ -253,8 +252,8 @@ function LiveProductDetail({ id, initialProduct }) {
             )}
 
             {/* Action Buttons */}
-            <div className="flex gap-3 mt-auto pt-4 border-t border-border">
-              {!isOutOfStock ? (
+            <div className="flex flex-wrap gap-3 mt-auto pt-4 border-t border-border">
+              {orderable ? (
                 <>
                   {qty === 0 ? (
                     <button
@@ -276,7 +275,7 @@ function LiveProductDetail({ id, initialProduct }) {
                         </button>
                         <span className="text-base font-bold min-w-[32px] text-center">{qty}</span>
                         <button
-                          aria-label="Add one more" disabled={qty >= product.stock} onClick={() => updateQty(product._id, qty + 1)}
+                          aria-label="Add one more" disabled={qty >= MAX_QTY} onClick={() => updateQty(product._id, qty + 1)}
                           className="w-10 h-10 flex items-center justify-center hover:bg-cream-dark transition-colors"
                         >
                           <Plus size={16} />

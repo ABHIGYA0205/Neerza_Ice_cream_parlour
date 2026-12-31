@@ -40,7 +40,6 @@ exports.getProducts = async (req, res) => {
     // Availability filter
     if (availability === 'true') {
       query.availability = true;
-      query.stock = { $gt: 0 };
     }
 
     // Flags
@@ -144,31 +143,6 @@ exports.deleteProduct = async (req, res) => {
   }
 };
 
-// @desc    Bulk update stock
-// @route   PATCH /api/products/bulk-stock
-exports.bulkUpdateStock = async (req, res) => {
-  try {
-    const { updates } = req.body; // [{ id, stock, availability }]
-    if (!updates || !Array.isArray(updates)) {
-      return res.status(400).json({ message: 'Updates array is required' });
-    }
-
-    const operations = updates.map((update) => ({
-      updateOne: {
-        filter: { _id: update.id },
-        // Stock and the on/off switch are separate: changing a count must not
-        // put a product the shop switched off back on the site.
-        update: { $set: { stock: Math.max(0, Math.floor(Number(update.stock)) || 0) } },
-      },
-    }));
-
-    await Product.bulkWrite(operations);
-    res.json({ message: `${updates.length} products updated` });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
 // @desc    Switch products on or off
 // @route   PATCH /api/products/availability   { ids, availability }
 exports.setAvailability = async (req, res) => {
@@ -178,11 +152,7 @@ exports.setAvailability = async (req, res) => {
       return res.status(400).json({ message: 'Choose products and whether they are available' });
     }
     await Product.updateMany({ _id: { $in: ids } }, { $set: { availability } });
-    // "On" with a count of zero would still look sold out, so start it at 10.
-    if (availability) {
-      await Product.updateMany({ _id: { $in: ids }, stock: { $lte: 0 } }, { $set: { stock: 10 } });
-    }
-    const products = await Product.find({ _id: { $in: ids } }).select('stock availability');
+    const products = await Product.find({ _id: { $in: ids } }).select('availability');
     res.json({ products });
   } catch (error) {
     res.status(500).json({ message: error.message });

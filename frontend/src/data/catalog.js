@@ -367,5 +367,5 @@ export function unlistedRange(liveProducts) {
 }
 
 export function canOrder(product) {
-  return !product.rangeOnly && product.availability && product.stock > 0 && Number.isFinite(product.price);
+  return !product.rangeOnly && product.availability && Number.isFinite(product.price);
 }

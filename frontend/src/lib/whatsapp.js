@@ -5,6 +5,13 @@ export function whatsappLink(message) {
   return `https://wa.me/${store.whatsappNumber}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 }
 
+/** A chat with a customer. wa.me needs the country code; ten digits is an Indian mobile number. */
+export function customerChatLink(phone, message) {
+  const digits = phone.replace(/\D/g, '');
+  const number = digits.length === 10 ? `91${digits}` : digits.replace(/^0(?=\d{10}$)/, '91');
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
 export function requestLink(product) {
   const params = new URLSearchParams({ item: product.name });
   if (product.quantity) params.set('size', product.quantity);
@@ -20,7 +27,7 @@ export function requestMessage({ productName, packSize, note, customerName, phon
   ].filter(Boolean).join('\n');
 }
 
-export function generateOrderMessage(cartItems, customerName, customerPhone) {
+export function generateOrderMessage(cartItems, customerName, customerPhone, code) {
   const lines = cartItems.map((item) => {
     const price = getDiscountedPrice(item.price, item.discount);
     const pack = item.quantity ? ` (${item.quantity})` : '';
@@ -30,6 +37,7 @@ export function generateOrderMessage(cartItems, customerName, customerPhone) {
 
   return [
     'Hi Neerza! I would like to request pickup from your Mansarovar shop.',
+    code && `Order number: ${code}`,
     '',
     ...lines,
     '',
@@ -37,12 +45,12 @@ export function generateOrderMessage(cartItems, customerName, customerPhone) {
     `Name: ${customerName}`,
     `Phone: ${customerPhone}`,
     '',
-    'Please confirm stock, total and pickup time. Thank you!',
-  ].join('\n');
+    'Please confirm the items, total and pickup time. Thank you!',
+  ].filter((line) => line !== undefined).join('\n');
 }
 
-export function openWhatsAppOrder(cartItems, customerName, customerPhone) {
-  const url = whatsappLink(generateOrderMessage(cartItems, customerName, customerPhone));
+export function openWhatsAppOrder(cartItems, customerName, customerPhone, code) {
+  const url = whatsappLink(generateOrderMessage(cartItems, customerName, customerPhone, code));
   window.open(url, '_blank', 'noopener,noreferrer');
   return url;
 }

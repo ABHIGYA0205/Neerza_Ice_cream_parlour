@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, Gift, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { getProductPhoto } from '@/data/catalog';
-import { formatPrice } from '@/lib/utils';
+import { formatPrice, MAX_QTY } from '@/lib/utils';
 import { reviewCombo, unitPrice } from '@/lib/combo';
 import './combo.css';
 
@@ -50,7 +50,7 @@ export default function ComboBuilder({ products, retry, fetchIceCream, onRefresh
   const count = selection.reduce((sum, product) => sum + amounts[product._id], 0);
   const total = selection.reduce((sum, product) => sum + unitPrice(product) * amounts[product._id], 0);
 
-  // The cart can change while a stock request is in flight.
+  // The cart can change while a price check is in flight.
   useEffect(() => {
     cartQty.current = getItemQty;
     return () => { cartQty.current = null; };
@@ -96,7 +96,7 @@ export default function ComboBuilder({ products, retry, fetchIceCream, onRefresh
       const { lines, revised, changed } = reviewCombo(selection, amounts, fresh, cartQty.current);
       if (changed) {
         setAmounts(revised);
-        setNotice('Stock or prices changed. Please check your updated combo before adding it.');
+        setNotice('Some items or prices changed. Please check your updated combo before adding it.');
         return;
       }
       addCombo(lines);
@@ -104,7 +104,7 @@ export default function ComboBuilder({ products, retry, fetchIceCream, onRefresh
       setAdded(true);
       setNotice(`${count} treats added to your cart · ${formatPrice(total)}`);
     } catch {
-      setNotice('Couldn’t confirm stock. Your picks are saved here. Please try again.');
+      setNotice('Couldn’t check prices. Your picks are saved here. Please try again.');
     } finally {
       setChecking(false);
     }
@@ -127,7 +127,7 @@ export default function ComboBuilder({ products, retry, fetchIceCream, onRefresh
       {!products?.length ? (
         <div className="combo-empty" role="status">
           {products === null ? 'Checking the freezer…' : <>
-            <span>{notice || 'No live stock to show right now.'}</span>
+            <span>{notice || 'Nothing to show right now.'}</span>
             <button type="button" className="shop-button shop-button-outline" onClick={retry}>Check again</button>
           </>}
         </div>
@@ -135,7 +135,7 @@ export default function ComboBuilder({ products, retry, fetchIceCream, onRefresh
         <div ref={rail} className="combo-rail">
           {products.map((product) => (
             <ComboChoice key={product._id} product={product} qty={amounts[product._id] || 0}
-              remaining={product.stock - getItemQty(product._id)} checking={checking}
+              remaining={MAX_QTY - getItemQty(product._id)} checking={checking}
               change={(qty) => choose(product._id, qty)} />
           ))}
         </div>
@@ -159,7 +159,7 @@ export default function ComboBuilder({ products, retry, fetchIceCream, onRefresh
                 onClick={() => { setAmounts({}); setNotice(''); }}>Clear</button>}
             </div>
             <button type="button" className="shop-button shop-button-primary" disabled={count < 2 || checking} onClick={submit}>
-              <ShoppingBag size={18} aria-hidden="true" /> {checking ? 'Checking stock…' : 'Add combo to cart'}
+              <ShoppingBag size={18} aria-hidden="true" /> {checking ? 'Checking…' : 'Add combo to cart'}
             </button>
           </>}
         </div>

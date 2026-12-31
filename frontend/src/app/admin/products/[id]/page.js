@@ -19,7 +19,7 @@ export default function EditProductPage() {
 
   const [formData, setFormData] = useState({
     name: '', description: '', price: '', discount: '0', quantity: '',
-    brand: 'Amul', category: '', stock: '', availability: true,
+    brand: 'Amul', category: '', availability: true,
     isFeatured: false, isBestSeller: false, isNewArrival: false,
     images: []
   });
@@ -52,7 +52,6 @@ export default function EditProductPage() {
   quantity: product.quantity || '',
   brand: product.brand || 'Amul',
   category: product.category?._id || product.category?.name || '',
-  stock: product.stock?.toString() || '',
   availability: product.availability ?? true,
   isFeatured: product.isFeatured || false,
   isBestSeller: product.isBestSeller || false,
@@ -187,7 +186,7 @@ export default function EditProductPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-border p-5 mb-4">
-          <h3 className="text-base font-semibold text-text-primary mb-4">Pricing & Stock</h3>
+          <h3 className="text-base font-semibold text-text-primary mb-4">Price & Size</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium text-text-primary mb-1 block">Price (INR) *</label>
@@ -200,10 +199,6 @@ export default function EditProductPage() {
             <div>
               <label className="text-sm font-medium text-text-primary mb-1 block">Size / Quantity</label>
               <input name="quantity" value={formData.quantity} onChange={handleChange} placeholder="e.g. 500ml, 200g" className="w-full px-4 py-3 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-text-primary mb-1 block">Stock Count</label>
-              <input name="stock" type="number" value={formData.stock} onChange={handleChange} className="w-full px-4 py-3 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" min="0" />
             </div>
           </div>
         </div>

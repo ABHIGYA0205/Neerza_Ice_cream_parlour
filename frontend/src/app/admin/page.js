@@ -1,16 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Package, Grid3X3, CheckCircle, AlertTriangle, Eye, PackageSearch, ToggleRight, TrendingUp } from 'lucide-react';
+import { Package, Grid3X3, CheckCircle, Eye, EyeOff, PackageSearch, ShoppingBag, ToggleRight, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { productAPI, categoryAPI, requestAPI } from '@/lib/api';
+import { productAPI, categoryAPI, orderAPI } from '@/lib/api';
 import toast from 'react-hot-toast';
 
 export default function AdminDashboard() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [requests, setRequests] = useState(null);
+  const [waiting, setWaiting] = useState({});
 
   useEffect(() => {
     async function fetchData() {
@@ -26,20 +26,18 @@ export default function AdminDashboard() {
       }
     }
     fetchData();
-    requestAPI.getAll().then(({ data }) => setRequests(data.newCount)).catch(() => {});
+    orderAPI.getWaiting().then(({ data }) => setWaiting(data)).catch(() => {});
   }, []);
 
-  const totalProducts = products.length;
-  const available = products.filter((p) => p.availability && p.stock > 0).length;
-  const outOfStock = products.filter((p) => !p.availability || p.stock === 0).length;
-  const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 5).length;
+  const available = products.filter((p) => p.availability).length;
+  const switchedOff = products.filter((p) => !p.availability);
   const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 5);
 
   const stats = [
-    { label: 'Total Products', value: totalProducts, icon: Package, color: 'bg-sky-light text-sky', link: '/admin/products' },
-    { label: 'New Requests', value: requests ?? '–', icon: PackageSearch, color: 'bg-light-yellow text-warning', link: '/admin/requests' },
-    { label: 'In Stock', value: available, icon: CheckCircle, color: 'bg-success-light text-success', link: '/admin/inventory' },
-    { label: 'Out of Stock', value: outOfStock, icon: AlertTriangle, color: 'bg-danger-light text-danger', link: '/admin/inventory' },
+    { label: 'New Orders', value: waiting.orders ?? '–', icon: ShoppingBag, color: 'bg-sky-light text-sky', link: '/admin/orders' },
+    { label: 'New Requests', value: waiting.requests ?? '–', icon: PackageSearch, color: 'bg-light-yellow text-warning', link: '/admin/requests' },
+    { label: 'Products On', value: available, icon: CheckCircle, color: 'bg-success-light text-success', link: '/admin/inventory' },
+    { label: 'Products Off', value: switchedOff.length, icon: EyeOff, color: 'bg-danger-light text-danger', link: '/admin/inventory' },
   ];
 
   return (
@@ -75,7 +73,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Low Stock Alerts */}
+        {/* Switched off */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -84,18 +82,17 @@ export default function AdminDashboard() {
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-semibold text-text-primary flex items-center gap-2">
-              <AlertTriangle size={16} className="text-warning" />
-              Low Stock Alerts
+              <EyeOff size={16} className="text-warning" />
+              Switched Off
             </h3>
             <Link href="/admin/inventory" className="text-xs text-amul-red font-semibold hover:underline">
               View All
             </Link>
           </div>
 
-          {lowStock > 0 ? (
+          {switchedOff.length > 0 ? (
             <div className="space-y-3">
-              {products
-                .filter((p) => p.stock > 0 && p.stock <= 5)
+              {switchedOff
                 .slice(0, 5)
                 .map((product) => (
                   <div key={product._id} className="flex items-center justify-between">
@@ -103,12 +100,12 @@ export default function AdminDashboard() {
                       <p className="text-sm font-medium text-text-primary truncate">{product.name}</p>
                       <p className="text-xs text-text-muted">{product.quantity}</p>
                     </div>
-                    <span className="badge-low-stock shrink-0 ml-2">{product.stock} left</span>
+                    <span className="badge-off shrink-0 ml-2">Off</span>
                   </div>
                 ))}
             </div>
           ) : (
-            <p className="text-sm text-text-secondary text-center py-6">Nothing is running low.</p>
+            <p className="text-sm text-text-secondary text-center py-6">Every product is on the site.</p>
           )}
         </motion.div>
 
@@ -140,7 +137,7 @@ export default function AdminDashboard() {
                   <p className="text-sm font-medium text-text-primary truncate">{product.name}</p>
                   <p className="text-xs text-text-muted">{product.category?.name} · ₹{product.price}</p>
                 </div>
-                <span className={`${product.availability && product.stock > 0 ? 'badge-in-stock' : 'badge-out-of-stock'} shrink-0`}>{product.availability && product.stock > 0 ? 'In Stock' : 'Not available'}</span>
+                <span className={`${product.availability ? 'badge-on' : 'badge-off'} shrink-0`}>{product.availability ? 'On' : 'Off'}</span>
               </div>
             ))}
           </div>

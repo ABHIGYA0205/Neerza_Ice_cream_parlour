@@ -7,7 +7,7 @@ import MyProducts from '@/components/admin/MyProducts';
 import RangeList from '@/components/admin/RangeList';
 import { categoryAPI, productAPI, rangeAPI } from '@/lib/api';
 
-export default function AdminStockPage() {
+export default function AdminSwitchPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [hidden, setHidden] = useState([]);
@@ -34,7 +34,7 @@ export default function AdminStockPage() {
     <div className="page-enter">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div>
-          <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)]">Stock</h1>
+          <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)]">On / Off</h1>
           <p className="text-sm text-text-secondary">Switch a product off and customers stop seeing it. It saves by itself.</p>
         </div>
         <Link href="/admin/products/new" className="btn-primary flex items-center gap-1.5 text-sm shrink-0"><Plus size={16} /> Add</Link>
@@ -48,7 +48,7 @@ export default function AdminStockPage() {
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a product" aria-label="Find a product" />
       </div>
 
-      {status === 'loading' && <div role="status" aria-label="Loading stock">{[1, 2, 3, 4].map((key) => <div key={key} className="skeleton h-20 rounded-2xl mb-3" />)}</div>}
+      {status === 'loading' && <div role="status" aria-label="Loading products">{[1, 2, 3, 4].map((key) => <div key={key} className="skeleton h-20 rounded-2xl mb-3" />)}</div>}
       {status === 'error' && (
         <div className="admin-none" role="alert">
           <p>The shop server is not answering. It may be waking up.</p>

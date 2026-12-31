@@ -4,6 +4,7 @@ import { store } from '@/lib/store';
 export const metadata = {
   title: 'Request a product | Neerza Amul Ice Cream Parlour, Jaipur',
   description: 'Can’t find an Amul product? Tell Neerza in Mansarovar, Jaipur what you want and we’ll check if we can get it for you.',
+  alternates: { canonical: '/request' },
 };
 
 const one = (value) => ((Array.isArray(value) ? value[0] : value) || '').slice(0, 120);

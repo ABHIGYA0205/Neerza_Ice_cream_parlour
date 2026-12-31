@@ -38,7 +38,6 @@ export const productAPI = {
   create: (data) => api.post('/products', data),
   update: (id, data) => api.put(`/products/${id}`, data),
   delete: (id) => api.delete(`/products/${id}`),
-  bulkStock: (updates) => api.patch('/products/bulk-stock', { updates }),
   setAvailability: (ids, availability) => api.patch('/products/availability', { ids, availability }),
 };
 
@@ -55,6 +54,23 @@ export const requestAPI = {
   getAll: () => api.get('/requests'),
   setStatus: (id, status) => api.patch(`/requests/${id}`, { status }),
   delete: (id) => api.delete(`/requests/${id}`),
+};
+
+// Pickup orders. Customers' orders are sent by lib/order.js.
+export const orderAPI = {
+  getAll: () => api.get('/orders'),
+  getWaiting: () => api.get('/orders/waiting'),
+  setStatus: (id, status) => api.patch(`/orders/${id}`, { status }),
+  delete: (id) => api.delete(`/orders/${id}`),
+};
+
+// Telegram messages to the shop's phones
+export const alertAPI = {
+  get: () => api.get('/alerts'),
+  find: () => api.post('/alerts/find'),
+  add: (chat) => api.post('/alerts', chat),
+  test: () => api.post('/alerts/test'),
+  remove: (chatId) => api.delete(`/alerts/${chatId}`),
 };
 
 // The API server sleeps when idle. Call this early so it is awake when needed.

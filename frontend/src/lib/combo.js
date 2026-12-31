@@ -1,4 +1,4 @@
-import { getDiscountedPrice } from './utils.js';
+import { getDiscountedPrice, MAX_QTY } from './utils.js';
 
 export function unitPrice(product) {
   return getDiscountedPrice(product.price, product.discount);
@@ -16,7 +16,7 @@ export function reviewCombo(selection, amounts, fresh, quantityInCart) {
       changed = true;
       continue;
     }
-    const remaining = Math.max(0, product.stock - quantityInCart(id));
+    const remaining = Math.max(0, MAX_QTY - quantityInCart(id));
     const qty = Math.min(remaining, amounts[id]);
     if (qty !== amounts[id] || unitPrice(product) !== unitPrice(previous)) changed = true;
     if (qty > 0) {
@@ -27,12 +27,12 @@ export function reviewCombo(selection, amounts, fresh, quantityInCart) {
   return { changed, revised, lines };
 }
 
-// Commit all lines together and keep the latest price and stock for matching IDs.
+// Commit all lines together and keep the latest price for matching IDs.
 export function mergeCombo(items, lines) {
   const cart = new Map(items.map((item) => [item._id, item]));
   for (const { product, qty } of lines) {
     const total = (cart.get(product._id)?.qty || 0) + qty;
-    if (!Number.isInteger(qty) || qty < 1 || total > product.stock) return items;
+    if (!Number.isInteger(qty) || qty < 1 || total > MAX_QTY) return items;
     cart.set(product._id, { ...product, qty: total });
   }
   return [...cart.values()];

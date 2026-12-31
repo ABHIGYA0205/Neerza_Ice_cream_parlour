@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { AuthProvider } from '@/context/AuthContext';
@@ -11,10 +12,14 @@ import WhatsAppFAB from '@/components/layout/WhatsAppFAB';
 import CartBar from '@/components/layout/CartBar';
 import Footer from '@/components/layout/Footer';
 import { usePathname } from 'next/navigation';
+import { sendOrder } from '@/lib/order';
 
 export default function ClientProviders({ children }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith('/admin');
+
+  // Finish sending an order that didn't get through last time.
+  useEffect(() => { sendOrder(); }, []);
 
   return (
     <MotionConfig reducedMotion="user">

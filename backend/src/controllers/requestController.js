@@ -1,4 +1,5 @@
 const ProductRequest = require('../models/ProductRequest');
+const { alertShop } = require('../utils/telegram');
 
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_PER_PHONE_PER_DAY = 10;
@@ -48,6 +49,12 @@ exports.createRequest = async (req, res) => {
 
     await entry.save();
     res.status(201).json({ message: 'Request received' });
+    alertShop([
+      `🙋 New request: ${entry.productName}${entry.packSize ? ` (${entry.packSize})` : ''}`,
+      ...(entry.note ? [`Note: ${entry.note}`] : []),
+      '',
+      `${entry.customerName} · ${entry.phone}`,
+    ].join('\n'), '/admin/requests');
   } catch (error) {
     sendError(res, error);
   }

@@ -18,7 +18,7 @@ A modern, mobile-first e-commerce website for Neerza Amul Ice Cream Parlour — 
 - 📦 Product CRUD management
 - 📁 Category management
 - 🖼️ Banner management
-- 📈 Inventory management with bulk stock update
+- 📈 One On/Off switch per product (no stock counting)
 - 🔐 JWT authentication
 
 ## 🛠️ Tech Stack
@@ -82,7 +82,21 @@ npm run dev           # → http://localhost:5000
 3. Enters name & phone number
 4. App generates formatted order message
 5. Opens WhatsApp with pre-filled message to store number
-6. Store confirms order via WhatsApp
+6. The order is also saved in Admin → Orders, and sent to the shop's phones on Telegram
+7. Store confirms order via WhatsApp
+
+## 🔔 Phone alerts (Telegram)
+
+1. In Telegram, message **@BotFather**, send `/newbot` and copy the token it gives you
+2. Set `TELEGRAM_BOT_TOKEN` on the backend server (never commit it) and deploy
+3. Open your bot in Telegram and tap **Start**
+4. In Admin → Phone alerts, tap **Find my phone** and choose your name
+
+## 🔎 Google
+
+`/sitemap.xml` and `/robots.txt` are made automatically. To verify the site in Google Search
+Console, set `GOOGLE_SITE_VERIFICATION` on the frontend host and redeploy. If the address
+changes, update `url` in `frontend/src/lib/store.js`.
 
 ## 🎨 Design System
 
@@ -124,7 +138,7 @@ npm run dev           # → http://localhost:5000
 
 ## Amul range and pickup availability
 
-The storefront combines the shop's existing inventory with an Amul range in `frontend/src/data/catalog.js`. Products without a shop price or stock entry have a WhatsApp enquiry link. They can be browsed, searched and saved. Existing inventory records take precedence when their category, name and relevant pack size match the range entry. To sell an enquiry item, add it through the existing admin product form with its actual price, pack size and stock.
+The storefront combines the shop's existing inventory with an Amul range in `frontend/src/data/catalog.js`. Products without a shop price can be requested. They can be browsed, searched and saved. Existing inventory records take precedence when their category, name and relevant pack size match the range entry. To sell an enquiry item, add it through the existing admin product form with its actual price and pack size.
 
 Every listing shows an Amul image. Product photos are sourced from the existing shop, [Amul Shop](https://shop.amul.com/en), [Amul Organic](https://amulorganic.org), Amul's published catalogs, and Sursagar Dairy's [ice cream](https://www.sursagardairy.com/Product/Category?categoryId=1) and [dairy](https://www.sursagardairy.com/Product/Category?categoryId=3) catalogs. Product cards and detail pages label category photography as “Amul range photo” when the listing has no verified product-specific image. The shop confirms availability and pack sizes. The homepage links directly to the shop's Google listing for reviews.
 

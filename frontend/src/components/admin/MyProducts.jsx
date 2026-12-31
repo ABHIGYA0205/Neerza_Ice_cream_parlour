@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Minus, Pencil, Plus } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ProductPhoto from '@/components/products/ProductPhoto';
 import { getProductPhoto } from '@/data/catalog';
@@ -14,12 +14,10 @@ const filters = [
   ['all', 'All', () => true],
   ['on', 'On', (product) => product.availability],
   ['off', 'Off', (product) => !product.availability],
-  ['low', 'Running low', (product) => product.availability && product.stock <= 5],
 ];
 
 export default function MyProducts({ products, setProducts, query }) {
   const [filter, setFilter] = useState('all');
-  const timers = useRef({});
   const matches = filters.find(([key]) => key === filter)[2];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = products.filter((product) => matches(product) && words.every((word) => product.name.toLowerCase().includes(word)));
@@ -29,34 +27,12 @@ export default function MyProducts({ products, setProducts, query }) {
   async function toggle(product, availability) {
     patch(product._id, { availability });
     try {
-      const { data } = await productAPI.setAvailability([product._id], availability);
-      const saved = data.products[0];
-      patch(product._id, { availability: saved.availability, stock: saved.stock });
+      await productAPI.setAvailability([product._id], availability);
       toast.success(availability ? `${product.name} is on the site` : `${product.name} is hidden from customers`);
     } catch {
       patch(product._id, { availability: product.availability });
       toast.error('Not saved. Please try again.');
     }
-  }
-
-  // Wait for a pause in tapping, then save once.
-  function setStock(product, value) {
-    const stock = Math.min(9999, Math.max(0, Math.floor(Number(value)) || 0));
-    patch(product._id, { stock });
-    const pending = timers.current[product._id];
-    const before = pending ? pending.before : product.stock;
-    clearTimeout(pending?.timer);
-    const timer = setTimeout(async () => {
-      delete timers.current[product._id];
-      try {
-        await productAPI.bulkStock([{ id: product._id, stock }]);
-        toast.success(`${product.name}: ${stock} in stock`);
-      } catch {
-        patch(product._id, { stock: before });
-        toast.error('Stock not saved. Please try again.');
-      }
-    }, 800);
-    timers.current[product._id] = { timer, before };
   }
 
   return (
@@ -74,12 +50,6 @@ export default function MyProducts({ products, setProducts, query }) {
               <strong>{product.name}</strong>
               <p>{formatPrice(getDiscountedPrice(product.price, product.discount))}{product.quantity && ` · ${product.quantity}`}
                 <Link href={`/admin/products/${product._id}`} aria-label={`Edit ${product.name}`}><Pencil size={13} aria-hidden="true" /> Edit</Link></p>
-            </div>
-            <div className="admin-stock" data-low={product.stock <= 5}>
-              <button type="button" aria-label={`One less ${product.name}`} disabled={product.stock <= 0} onClick={() => setStock(product, product.stock - 1)}><Minus size={16} /></button>
-              <input type="number" inputMode="numeric" min="0" aria-label={`${product.name} stock`} value={product.stock}
-                onFocus={(event) => event.target.select()} onChange={(event) => setStock(product, event.target.value)} />
-              <button type="button" aria-label={`One more ${product.name}`} onClick={() => setStock(product, product.stock + 1)}><Plus size={16} /></button>
             </div>
             <Switch on={product.availability} label={`${product.name} on the site`} onChange={(value) => toggle(product, value)} />
           </li>

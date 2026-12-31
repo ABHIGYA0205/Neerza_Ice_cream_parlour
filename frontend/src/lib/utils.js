@@ -18,17 +18,12 @@ export function getDiscountedPrice(price, discount) {
   return Math.round(price * (1 - discount / 100));
 }
 
-/**
- * Get stock status label and color
- */
-export function getStockStatus(stock, availability) {
-  if (!availability || stock === 0) {
-    return { label: 'Out of Stock', color: 'danger', className: 'badge-out-of-stock' };
-  }
-  if (stock <= 5) {
-    return { label: `Only ${stock} left`, color: 'warning', className: 'badge-low-stock' };
-  }
-  return { label: 'In Stock', color: 'success', className: 'badge-in-stock' };
+/** The most of one product a single order can hold. The server has the same limit. */
+export const MAX_QTY = 99;
+
+/** On the site or switched off, for admin lists. */
+export function getStatus(availability) {
+  return availability ? { label: 'On', className: 'badge-on' } : { label: 'Off', className: 'badge-off' };
 }
 
 /**
