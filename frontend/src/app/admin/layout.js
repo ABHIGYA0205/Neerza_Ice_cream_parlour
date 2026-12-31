@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/context/AuthContext';
-import { requestAPI } from '@/lib/api';
+import { orderAPI } from '@/lib/api';
 import './admin.css';
 import {
   LayoutDashboard,
@@ -14,6 +14,8 @@ import {
   Image as ImageIcon,
   ToggleRight,
   PackageSearch,
+  ShoppingBag,
+  BellRing,
   LogOut,
   Menu,
   X,
@@ -23,11 +25,13 @@ import { useState } from 'react';
 
 const sidebarLinks = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/admin/inventory', icon: ToggleRight, label: 'Stock' },
+  { href: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
   { href: '/admin/requests', icon: PackageSearch, label: 'Requests' },
+  { href: '/admin/inventory', icon: ToggleRight, label: 'Stock' },
   { href: '/admin/products', icon: Package, label: 'Products' },
   { href: '/admin/categories', icon: Grid3X3, label: 'Categories' },
   { href: '/admin/banners', icon: ImageIcon, label: 'Banners' },
+  { href: '/admin/alerts', icon: BellRing, label: 'Phone alerts' },
 ];
 
 // The four things used every day, within thumb reach on a phone.
@@ -35,7 +39,7 @@ const bottomLinks = sidebarLinks.slice(0, 4);
 
 export default function AdminLayout({ children }) {
   const { user, loading, logout } = useAuth();
-  const [newRequests, setNewRequests] = useState(0);
+  const [waiting, setWaiting] = useState({});
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -49,21 +53,21 @@ export default function AdminLayout({ children }) {
     }
   }, [user, loading, isLoginPage, router]);
 
-  // Keep the "new requests" badge current while the admin works.
+  // Keep the badges for new orders and requests current while the admin works.
   useEffect(() => {
     if (!user) return undefined;
     let active = true;
-    const check = () => requestAPI.getAll()
-      .then(({ data }) => { if (active) setNewRequests(data.newCount); })
+    const check = () => orderAPI.getWaiting()
+      .then(({ data }) => { if (active) setWaiting({ '/admin/orders': data.orders, '/admin/requests': data.requests }); })
       .catch(() => { /* The badge can wait for the next check. */ });
     check();
     const timer = setInterval(check, 60000);
-    window.addEventListener('requests-changed', check);
-    return () => { active = false; clearInterval(timer); window.removeEventListener('requests-changed', check); };
+    window.addEventListener('waiting-changed', check);
+    return () => { active = false; clearInterval(timer); window.removeEventListener('waiting-changed', check); };
   }, [user]);
 
-  const badge = (link) => link.href === '/admin/requests' && newRequests > 0 &&
-    <span className="admin-badge" aria-label={`${newRequests} new`}>{newRequests > 99 ? '99+' : newRequests}</span>;
+  const badge = ({ href }) => waiting[href] > 0 &&
+    <span className="admin-badge" aria-label={`${waiting[href]} new`}>{waiting[href] > 99 ? '99+' : waiting[href]}</span>;
 
   if (isLoginPage) {
     return <>{children}</>;

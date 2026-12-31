@@ -4,17 +4,15 @@ import { useEffect, useState } from 'react';
 import { Check, MessageCircle, Phone, RotateCcw, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { requestAPI } from '@/lib/api';
+import { customerChatLink } from '@/lib/whatsapp';
 
 const tabs = [['new', 'New'], ['done', 'Done'], ['declined', 'Can’t get']];
 
-// wa.me needs the country code. Ten digits is an Indian mobile number.
 function chatLink({ phone, customerName, productName, status }) {
-  const digits = phone.replace(/\D/g, '');
-  const number = digits.length === 10 ? `91${digits}` : digits.replace(/^0(?=\d{10}$)/, '91');
   const text = status === 'declined'
     ? `Hi ${customerName}, this is Neerza Amul Ice Cream Parlour. Sorry, we can’t get ${productName} right now.`
     : `Hi ${customerName}, this is Neerza Amul Ice Cream Parlour. You asked us for ${productName}. `;
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  return customerChatLink(phone, text);
 }
 
 const when = (date) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(date));
@@ -38,7 +36,7 @@ export default function AdminRequestsPage() {
     put(next);
     try {
       await requestAPI.setStatus(entry._id, next);
-      window.dispatchEvent(new Event('requests-changed'));
+      window.dispatchEvent(new Event('waiting-changed'));
     } catch {
       put(entry.status);
       toast.error('Not saved. Please try again.');
@@ -51,7 +49,7 @@ export default function AdminRequestsPage() {
       await requestAPI.delete(entry._id);
       setRequests((list) => list.filter((item) => item._id !== entry._id));
       toast.success('Request deleted');
-      window.dispatchEvent(new Event('requests-changed'));
+      window.dispatchEvent(new Event('waiting-changed'));
     } catch {
       toast.error('Not deleted. Please try again.');
     }

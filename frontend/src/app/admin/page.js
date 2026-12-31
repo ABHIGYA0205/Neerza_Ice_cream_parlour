@@ -1,16 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Package, Grid3X3, CheckCircle, AlertTriangle, Eye, PackageSearch, ToggleRight, TrendingUp } from 'lucide-react';
+import { Package, Grid3X3, CheckCircle, AlertTriangle, Eye, PackageSearch, ShoppingBag, ToggleRight, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { productAPI, categoryAPI, requestAPI } from '@/lib/api';
+import { productAPI, categoryAPI, orderAPI } from '@/lib/api';
 import toast from 'react-hot-toast';
 
 export default function AdminDashboard() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [requests, setRequests] = useState(null);
+  const [waiting, setWaiting] = useState({});
 
   useEffect(() => {
     async function fetchData() {
@@ -26,18 +26,17 @@ export default function AdminDashboard() {
       }
     }
     fetchData();
-    requestAPI.getAll().then(({ data }) => setRequests(data.newCount)).catch(() => {});
+    orderAPI.getWaiting().then(({ data }) => setWaiting(data)).catch(() => {});
   }, []);
 
-  const totalProducts = products.length;
   const available = products.filter((p) => p.availability && p.stock > 0).length;
   const outOfStock = products.filter((p) => !p.availability || p.stock === 0).length;
   const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 5).length;
   const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 5);
 
   const stats = [
-    { label: 'Total Products', value: totalProducts, icon: Package, color: 'bg-sky-light text-sky', link: '/admin/products' },
-    { label: 'New Requests', value: requests ?? '–', icon: PackageSearch, color: 'bg-light-yellow text-warning', link: '/admin/requests' },
+    { label: 'New Orders', value: waiting.orders ?? '–', icon: ShoppingBag, color: 'bg-sky-light text-sky', link: '/admin/orders' },
+    { label: 'New Requests', value: waiting.requests ?? '–', icon: PackageSearch, color: 'bg-light-yellow text-warning', link: '/admin/requests' },
     { label: 'In Stock', value: available, icon: CheckCircle, color: 'bg-success-light text-success', link: '/admin/inventory' },
     { label: 'Out of Stock', value: outOfStock, icon: AlertTriangle, color: 'bg-danger-light text-danger', link: '/admin/inventory' },
   ];

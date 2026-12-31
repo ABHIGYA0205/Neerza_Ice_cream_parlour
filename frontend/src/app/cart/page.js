@@ -7,6 +7,7 @@ import { Minus, Plus, Trash2, ArrowLeft, MessageCircle, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice, getDiscountedPrice } from '@/lib/utils';
 import { openWhatsAppOrder } from '@/lib/whatsapp';
+import { forgetOrder, sendOrder, startOrder } from '@/lib/order';
 import { productAPI } from '@/lib/api';
 import { canOrder, getProductPhoto } from '@/data/catalog';
 import { cleanPhone, saveCustomer, savedCustomer, validPhone } from '@/lib/customer';
@@ -17,7 +18,7 @@ import toast from 'react-hot-toast';
 export default function CartPage() {
   const { items, totalItems, totalPrice, updateQty, removeFromCart, clearCart } = useCart();
   const [showOrderModal, setShowOrderModal] = useState(false);
-  const [draftLink, setDraftLink] = useState('');
+  const [draft, setDraft] = useState(null);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [available, setAvailable] = useState(null);
@@ -50,9 +51,12 @@ export default function CartPage() {
       return;
     }
 
-    const link = openWhatsAppOrder(items, customerName.trim(), phone);
+    // Send it to the shop's list without waiting, so WhatsApp opens at once.
+    const order = startOrder(items, customerName.trim(), phone);
+    const link = openWhatsAppOrder(items, customerName.trim(), phone, order.code);
+    sendOrder(order);
     saveCustomer(customerName.trim(), phone);
-    setDraftLink(link);
+    setDraft({ link, code: order.code });
     setShowOrderModal(false);
   };
 
@@ -96,17 +100,20 @@ export default function CartPage() {
           </div>
           <button
             onClick={() => { clearCart(); toast.success('Cart cleared'); }}
-            className="text-xs text-amul-red font-semibold hover:underline"
+            className="px-2 py-3 text-xs text-amul-red font-semibold hover:underline"
           >
             Clear All
           </button>
         </div>
 
-        {draftLink && (
+        {draft && (
           <div role="status" className="catalog-note">
-            <p className="font-bold">Send your pickup request in WhatsApp</p>
-            <p>The shop will confirm availability and pickup time in the chat. Your cart is saved here.</p>
-            <a href={draftLink} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold underline">Reopen your WhatsApp draft</a>
+            <p className="font-bold">Order {draft.code}: now press send in WhatsApp</p>
+            <p>The shop will confirm your items and pickup time in the chat.</p>
+            <div className="flex flex-wrap gap-x-6">
+              <a href={draft.link} target="_blank" rel="noopener noreferrer" className="py-2 font-semibold underline">Open WhatsApp again</a>
+              <button type="button" className="py-2 font-semibold underline" onClick={() => { forgetOrder(); clearCart(); }}>I’ve sent it, empty my cart</button>
+            </div>
           </div>
         )}
 
@@ -146,7 +153,7 @@ export default function CartPage() {
                       </div>
                       <button
                         onClick={() => { removeFromCart(item._id); toast.success('Removed from cart'); }}
-                        className="p-1 text-text-muted hover:text-danger transition-colors shrink-0"
+                        className="-m-2 p-3 text-text-muted hover:text-danger transition-colors shrink-0"
                         aria-label="Remove item"
                       >
                         <Trash2 size={16} />
@@ -304,6 +311,7 @@ export default function CartPage() {
                     </svg>
                     Open WhatsApp draft
                   </button>
+                  <p className="mt-3 text-center text-xs text-text-muted">The shop saves your order, name and number to get it ready.</p>
                 </form>
               </div>
             </motion.div>
