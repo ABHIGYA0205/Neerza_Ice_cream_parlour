@@ -88,7 +88,14 @@ productSchema.virtual('discountedPrice').get(function () {
 });
 
 // Include virtuals in JSON
-productSchema.set('toJSON', { virtuals: true });
+productSchema.set('toJSON', {
+  virtuals: true,
+  // Mongoose passes on saved fields it no longer knows, such as old stock counts.
+  transform: (doc, json) => {
+    delete json.stock;
+    return json;
+  },
+});
 productSchema.set('toObject', { virtuals: true });
 
 // Text index for search
