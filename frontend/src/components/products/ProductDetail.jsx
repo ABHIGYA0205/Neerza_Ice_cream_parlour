@@ -269,21 +269,21 @@ function LiveProductDetail({ id, initialProduct }) {
                     <div className="flex items-center gap-3 flex-1">
                       <div className="flex items-center gap-2 bg-cream rounded-xl border border-border overflow-hidden">
                         <button
-                          onClick={() => updateQty(product._id, qty - 1)}
+                          aria-label="Remove one" onClick={() => updateQty(product._id, qty - 1)}
                           className="w-10 h-10 flex items-center justify-center hover:bg-cream-dark transition-colors"
                         >
                           <Minus size={16} />
                         </button>
                         <span className="text-base font-bold min-w-[32px] text-center">{qty}</span>
                         <button
-                          disabled={qty >= product.stock} onClick={() => updateQty(product._id, qty + 1)}
+                          aria-label="Add one more" disabled={qty >= product.stock} onClick={() => updateQty(product._id, qty + 1)}
                           className="w-10 h-10 flex items-center justify-center hover:bg-cream-dark transition-colors"
                         >
                           <Plus size={16} />
                         </button>
                       </div>
-                      <Link href="/cart" className="btn-primary flex-1 text-center py-3">
-                        View Cart ({qty} items)
+                      <Link href="/cart" className="btn-primary flex-1 text-center py-3 whitespace-nowrap">
+                        View cart
                       </Link>
                     </div>
                   )}

@@ -45,7 +45,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="shop-nav hidden md:flex items-center gap-1" aria-label="Main">
+          <nav className="shop-nav hidden lg:flex items-center gap-1" aria-label="Main">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
@@ -100,7 +100,7 @@ export default function Header() {
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden p-2 rounded-xl hover:bg-primary-50 transition-colors"
+              className="lg:hidden p-2 rounded-xl hover:bg-primary-50 transition-colors"
               aria-label="Menu"
               aria-expanded={menuOpen}
               id="header-menu-btn"

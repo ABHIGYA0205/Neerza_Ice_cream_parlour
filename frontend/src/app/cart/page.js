@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, ArrowLeft, MessageCircle, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
@@ -219,8 +220,8 @@ export default function CartPage() {
         </motion.button>
       </div>
 
-      {/* WhatsApp Order Modal */}
-      <AnimatePresence>
+      {/* WhatsApp order form. It sits outside the page so the bottom menu can't cover it. */}
+      {createPortal(<AnimatePresence>
         {showOrderModal && (
           <>
             <motion.div
@@ -308,7 +309,7 @@ export default function CartPage() {
             </motion.div>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   );
 }

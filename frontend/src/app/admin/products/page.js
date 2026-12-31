@@ -137,7 +137,7 @@ export default function AdminProductsPage() {
                     <p className="text-sm font-semibold text-text-primary truncate">{product.name}</p>
                     <p className="text-xs text-text-muted">{product.category?.name} · {product.quantity}</p>
                   </div>
-                  <span className={stock.className}>{stock.label}</span>
+                  <span className={`${stock.className} shrink-0`}>{stock.label}</span>
                 </div>
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-sm font-bold text-text-primary">{formatPrice(product.price)}</span>

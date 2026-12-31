@@ -19,7 +19,7 @@ export default function OpenNow() {
   if (open === null) return store.hours;
   return (
     <span className="open-now" data-open={open}>
-      <i aria-hidden="true" /> {open ? 'Open now' : 'Closed now'} · {open ? 'till 10 PM' : 'opens 9 AM'}
+      <i aria-hidden="true" /> {open ? 'Open' : 'Closed'} · {open ? 'till 10 PM' : 'opens 9 AM'}
     </span>
   );
 }

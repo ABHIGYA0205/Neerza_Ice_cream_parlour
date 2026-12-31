@@ -155,12 +155,12 @@ export default function AdminCategoriesPage() {
               <p className="text-sm font-semibold text-text-primary">{cat.name}</p>
               <p className="text-xs text-text-muted">{cat.slug}</p>
             </div>
-            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-              <button onClick={() => handleEdit(cat)} className="p-1.5 rounded-lg bg-white shadow-sm hover:bg-cream text-text-muted">
-                <Edit size={12} />
+            <div className="flex justify-center gap-2 mt-3">
+              <button onClick={() => handleEdit(cat)} className="p-3 rounded-xl border border-border hover:bg-cream text-text-muted" aria-label={`Edit ${cat.name}`}>
+                <Edit size={16} />
               </button>
-              <button onClick={() => handleDelete(cat._id)} className="p-1.5 rounded-lg bg-white shadow-sm hover:bg-danger-light text-text-muted hover:text-danger">
-                <Trash2 size={12} />
+              <button onClick={() => handleDelete(cat._id)} className="p-3 rounded-xl border border-border hover:bg-danger-light text-text-muted hover:text-danger" aria-label={`Delete ${cat.name}`}>
+                <Trash2 size={16} />
               </button>
             </div>
           </motion.div>

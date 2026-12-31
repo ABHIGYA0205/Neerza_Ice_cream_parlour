@@ -131,7 +131,7 @@ export default function AdminLayout({ children }) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:ml-64">
+      <div className="flex-1 min-w-0 lg:ml-64">
         {/* Mobile header */}
         <header className="lg:hidden sticky top-0 z-20 bg-white border-b border-border px-4 h-14 flex items-center justify-between">
           <button onClick={() => setSidebarOpen(true)} className="p-2" aria-label="Open menu">
