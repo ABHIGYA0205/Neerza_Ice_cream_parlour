@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid3X3, MapPin, Heart, ShoppingCart } from 'lucide-react';
+import { Home, Grid3X3, PackageSearch, Heart, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const tabs = [
   { href: '/', icon: Home, label: 'Home' },
   { href: '/products', icon: Grid3X3, label: 'Products' },
-  { href: '/#about', icon: MapPin, label: 'Visit' },
+  { href: '/request', icon: PackageSearch, label: 'Request' },
   { href: '/wishlist', icon: Heart, label: 'Wishlist' },
   { href: '/cart', icon: ShoppingCart, label: 'Cart' },
 ];
@@ -19,7 +19,7 @@ export default function BottomNav() {
   const { totalItems } = useCart();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-border/50" style={{ boxShadow: '0 -4px 16px rgba(37,99,235,0.08)' }}>
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-border/50" style={{ boxShadow: '0 -4px 16px rgba(85,18,28,0.08)' }}>
       <div className="flex items-center justify-around h-16 px-2">
         {tabs.map((tab) => {
           const isActive = tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href.split('?')[0]) && tab.href !== '/';

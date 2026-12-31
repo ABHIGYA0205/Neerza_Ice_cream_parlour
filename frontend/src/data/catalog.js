@@ -1,4 +1,5 @@
 import { catalogPackPhotos } from './catalog-pack-photos.js';
+import { smallPhotos } from './small-photos.js';
 
 const AMUL = 'https://amul.com/products';
 const AMUL_SHOP = 'https://shop.amul.com/en/browse/';
@@ -37,6 +38,7 @@ export const iceCreamFormats = [
 
 const departments = new Map(catalogDepartments.map((department) => [department.slug, department]));
 const localPackPhotos = {
+  'belgian-chocolate-tricone': '/images/catalog/amul-belgian-chocolate-tricone.png',
   'chocolate-tricone': '/images/catalog/neerza-ice-cream-7.webp',
   'pista-kulfi': '/images/catalog/neerza-ice-cream-4.webp',
   'sugar-free-anjir-cup': '/images/catalog/neerza-ice-cream-3.webp',
@@ -63,7 +65,6 @@ const localPackPhotos = {
   '55-dark-chocolate': '/images/chocalates.jpeg',
   chocominis: '/images/chocominis.jpeg',
   'chocolate-cookies': '/images/cookies.jpeg',
-  'gulab-jamun': '/images/sweets.jpeg',
   'fresh-cream': '/images/Cream.jpeg',
   'organic-whole-wheat-atta': '/images/Atta.jpeg',
 };
@@ -273,7 +274,7 @@ export const rangeProducts = productGroups.flatMap(({ category, format, source =
     const key = slugify(name);
     const additionalPhoto = catalogPackPhotos[key];
     const packImage = imageNumber ? `/images/catalog/ice-cream-${imageNumber}.webp` :
-      additionalPhoto?.image || localPackPhotos[key];
+      localPackPhotos[key] || additionalPhoto?.image;
     return {
       _id: `range-${category}-${key}`,
       name: hasBrand ? name : `Amul ${name}`,
@@ -299,9 +300,11 @@ export function getProductPhoto(product) {
   const category = listing.category?.slug;
   const fallback = rangeImage(listing.format || (departments.has(category) ? category : 'cones'));
   const exactOrRangeImage = listing.images?.[0];
+  const src = exactOrRangeImage || fallback;
   return {
-    src: exactOrRangeImage || fallback,
+    src,
     isRange: !exactOrRangeImage || Boolean(listing.imageIsRange),
+    smallSize: smallPhotos[src],
   };
 }
 
@@ -309,6 +312,15 @@ const productKey = (value) => value.toLowerCase()
   .replace(/^amul\s+/, '')
   .replace(/\b\d+(?:\.\d+)?\s*(?:ml|g|kg|l)\b/g, '')
   .replace(/[^a-z0-9]/g, '');
+
+// Category names typed in admin that mean one of the departments above.
+const categoryAliases = {
+  'cookies-biscuits': 'cookies',
+  'sweets-mithai': 'sweets',
+  'high-protein': 'protein',
+  'organic-groceries': 'organic',
+};
+export const departmentSlug = (slug) => categoryAliases[slug] || slug;
 
 function findRangeMatch(product) {
   const key = productKey(product.name);
@@ -320,7 +332,10 @@ function findRangeMatch(product) {
   );
 }
 
-export function enrichLiveProduct(product) {
+export function enrichLiveProduct(live) {
+  const product = live.category
+    ? { ...live, category: { ...live.category, slug: departmentSlug(live.category.slug) } }
+    : live;
   const range = findRangeMatch(product);
   if (!range) return product;
   return {
@@ -335,10 +350,20 @@ export function enrichLiveProduct(product) {
   };
 }
 
-export function combineCatalog(liveProducts) {
+/** What customers see: products that are switched on, then the rest of the range. */
+export function combineCatalog(liveProducts, hidden = []) {
   const live = liveProducts.map(enrichLiveProduct);
-  const liveRangeIds = new Set(live.map((product) => product.rangeId));
-  return [...live, ...rangeProducts.filter((product) => !liveRangeIds.has(product._id))];
+  const skip = new Set([...hidden, ...live.map((product) => product.rangeId)]);
+  return [
+    ...live.filter((product) => product.availability !== false),
+    ...rangeProducts.filter((product) => !skip.has(product._id)),
+  ];
+}
+
+/** Range items the shop has not turned into products of its own. */
+export function unlistedRange(liveProducts) {
+  const listed = new Set(liveProducts.map((product) => enrichLiveProduct(product).rangeId));
+  return rangeProducts.filter((product) => !listed.has(product._id));
 }
 
 export function canOrder(product) {

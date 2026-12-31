@@ -5,26 +5,32 @@ import HeroBanner from '@/components/home/HeroBanner';
 import FreezerPicks from '@/components/home/FreezerPicks';
 import StoreInfo from '@/components/home/StoreInfo';
 import PromoBanners from '@/components/home/PromoBanners';
+import RequestBanner from '@/components/home/RequestBanner';
+import OpenNow from '@/components/home/OpenNow';
 import { catalogDepartments } from '@/data/catalog';
-import { store } from '@/lib/store';
 import { whatsappLink } from '@/lib/whatsapp';
+import { getBanners, getShop } from '@/lib/shop-data';
+
+export const revalidate = 60;
 
 const dailyDairy = ['milk', 'butter', 'cheese', 'paneer', 'curd-dahi', 'lassi-beverages'];
 const homeDepartments = dailyDairy.map((slug) => catalogDepartments.find((department) => department.slug === slug));
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [shop, banners] = await Promise.all([getShop(), getBanners()]);
   return (
     <>
       <HeroBanner />
       <div className="shop-shell visit-bar">
         <a href="#about"><MapPin size={20} aria-hidden="true" /> Madhyam Marg, Mansarovar</a>
-        <span><Clock3 size={20} aria-hidden="true" /> {store.hours}</span>
+        <span><Clock3 size={20} aria-hidden="true" /> <OpenNow /></span>
         <a href={whatsappLink('Hi Neerza! I would like to ask about pickup.')} target="_blank" rel="noopener noreferrer">
           <MessageCircle size={20} aria-hidden="true" /> WhatsApp pickup
         </a>
       </div>
-      <FreezerPicks />
-      <PromoBanners />
+      <FreezerPicks initialShop={shop} />
+      <RequestBanner />
+      <PromoBanners initialBanners={banners} />
       <section id="categories" className="shop-shell shop-section" aria-labelledby="dairy-title">
         <div className="shop-section-heading shop-scroll-reveal">
           <div><p className="shop-kicker">The dairy counter</p><h2 id="dairy-title">Everyday Amul.</h2></div>

@@ -5,6 +5,8 @@ const backendUrl = process.env.NEXT_PUBLIC_API_URL
 
 const nextConfig = {
   images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {
         protocol: 'https',
@@ -19,6 +21,12 @@ const nextConfig = {
         hostname: 'neerza-ice-cream-parlour.onrender.com',
       }
     ],
+  },
+  async headers() {
+    return [{
+      source: '/images/:path*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+    }];
   },
   async rewrites() {
     return [

@@ -3,6 +3,8 @@ export const store = {
   area: 'Mansarovar, Jaipur',
   address: 'Shop 69/396, Madhyam Marg, Mansarovar Sector 6, Jaipur 302020',
   hours: 'Daily, 9 AM – 10 PM',
+  opensAt: 9,
+  closesAt: 22,
   phone: '+91 82095 24367',
   phoneHref: 'tel:+918209524367',
   whatsappNumber: '918209524367',

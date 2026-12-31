@@ -5,9 +5,10 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const WishlistContext = createContext();
 
 const WISHLIST_KEY = 'amul-wishlist';
+const notLoaded = [];
 
 export function WishlistProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(notLoaded);
 
   useEffect(() => {
     try {
@@ -16,9 +17,21 @@ export function WishlistProvider({ children }) {
     } catch (e) {
       console.error('Failed to load wishlist', e);
     }
+
+    // Keep other open tabs of the shop on the same list.
+    const sync = (event) => {
+      if (event.key !== WISHLIST_KEY) return;
+      try {
+        setItems(JSON.parse(event.newValue) || []);
+      } catch { /* Ignore a value we can't read. */ }
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
   }, []);
 
   useEffect(() => {
+    // Saving before the load above would wipe the list in a second tab.
+    if (items === notLoaded) return;
     localStorage.setItem(WISHLIST_KEY, JSON.stringify(items));
   }, [items]);
 

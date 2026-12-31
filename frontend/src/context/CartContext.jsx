@@ -86,10 +86,22 @@ export function CartProvider({ children }) {
     } catch (e) {
       console.error('Failed to load cart', e);
     }
+
+    // Keep other open tabs of the shop on the same cart.
+    const sync = (event) => {
+      if (event.key !== CART_STORAGE_KEY) return;
+      try {
+        dispatch({ type: 'LOAD_CART', payload: JSON.parse(event.newValue) || initialState });
+      } catch { /* Ignore a value we can't read. */ }
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
   }, []);
 
   // Persist cart to localStorage
   useEffect(() => {
+    // Saving before the load above would wipe the cart in a second tab.
+    if (state === initialState) return;
     if (state.items.length > 0 || localStorage.getItem(CART_STORAGE_KEY)) {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state));
     }

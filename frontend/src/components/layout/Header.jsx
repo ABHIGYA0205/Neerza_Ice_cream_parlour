@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Heart, ShoppingCart, Menu, X, Home, ShoppingBag, Grid3X3, MapPin } from 'lucide-react';
+import { Search, Heart, ShoppingCart, Menu, X, Home, IceCreamCone, Grid3X3, MapPin, PackageSearch } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -28,8 +28,9 @@ export default function Header() {
 
   const navLinks = [
     { href: '/', label: 'Home', icon: Home },
-    { href: '/products?category=ice-creams', label: 'Ice cream', icon: ShoppingBag },
-    { href: '/products', label: 'Amul catalog', icon: Grid3X3 },
+    { href: '/products?category=ice-creams', label: 'Ice cream', icon: IceCreamCone },
+    { href: '/products', label: 'All products', icon: Grid3X3 },
+    { href: '/request', label: 'Request a product', icon: PackageSearch },
     { href: '/#about', label: 'Visit the shop', icon: MapPin },
   ];
 
@@ -44,7 +45,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="shop-nav hidden md:flex items-center gap-1" aria-label="Main">
+          <nav className="shop-nav hidden lg:flex items-center gap-1" aria-label="Main">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
@@ -99,7 +100,7 @@ export default function Header() {
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden p-2 rounded-xl hover:bg-primary-50 transition-colors"
+              className="lg:hidden p-2 rounded-xl hover:bg-primary-50 transition-colors"
               aria-label="Menu"
               aria-expanded={menuOpen}
               id="header-menu-btn"
@@ -123,7 +124,9 @@ export default function Header() {
                 <div className="relative">
                   <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
                   <input
-                    type="text"
+                    type="search"
+                    enterKeyHint="search"
+                    aria-label="Search products"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search ice cream, milk, butter, cheese..."
@@ -159,7 +162,7 @@ export default function Header() {
               <div className="p-6">
                 <div className="flex justify-between items-center mb-8">
                   <Image src="/images/logo.png" alt="Neerza Amul" width={100} height={36} className="h-8 w-auto" />
-                  <motion.button whileTap={{ scale: 0.9, rotate: 90 }} onClick={() => setMenuOpen(false)} className="p-1">
+                  <motion.button whileTap={{ scale: 0.9, rotate: 90 }} onClick={() => setMenuOpen(false)} className="p-2" aria-label="Close menu">
                     <X size={24} />
                   </motion.button>
                 </div>

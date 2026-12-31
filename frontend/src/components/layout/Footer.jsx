@@ -52,6 +52,7 @@ export default function Footer() {
               <Link href="/products" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">All Products</Link>
               <Link href="/products?category=ice-creams" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Ice Creams</Link>
               <Link href="/products?category=milk" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Milk & Dairy</Link>
+              <Link href="/request" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Request a Product</Link>
               <Link href="/cart" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">My Cart</Link>
             </div>
           </div>

@@ -5,8 +5,9 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Upload } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { categoryAPI, productAPI, uploadAPI } from '@/lib/api';
+import { categoryAPI, productAPI } from '@/lib/api';
 import toast from 'react-hot-toast';
+import { uploadPhoto, uploadedMessage } from '@/lib/upload-photo';
 
 export default function EditProductPage() {
   const { id } = useParams();
@@ -107,19 +108,14 @@ export default function EditProductPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const fd = new FormData();
-    fd.append('image', file);
-
     const toastId = toast.loading('Uploading image...');
     try {
-      const res = await uploadAPI.single(fd);
-
-      // Assuming product uses 'images' array in backend
-      setFormData((prev) => ({ ...prev, images: [res.data.url] }));
-      setProduct((prev) => ({ ...prev, images: [res.data.url] }));
-      toast.success('Image uploaded successfully', { id: toastId });
+      const { url, small } = await uploadPhoto(file);
+      setFormData((prev) => ({ ...prev, images: [url] }));
+      setProduct((prev) => ({ ...prev, images: [url] }));
+      toast[small ? 'error' : 'success'](uploadedMessage(small), { id: toastId, duration: small ? 6000 : 2000 });
     } catch (err) {
-      toast.error('Failed to upload image', { id: toastId });
+      toast.error('Photo not uploaded. Please try again.', { id: toastId });
     }
   };
 

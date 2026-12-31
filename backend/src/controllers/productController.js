@@ -82,14 +82,15 @@ exports.getProducts = async (req, res) => {
 // @route   GET /api/products/:id
 exports.getProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id).populate('category', 'name slug');
+    // One round trip, and a view does not count as an edit.
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      { $inc: { viewCount: 1 } },
+      { new: true, timestamps: false }
+    ).populate('category', 'name slug');
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }
-
-    // Increment view count
-    product.viewCount += 1;
-    await product.save();
 
     res.json(product);
   } catch (error) {
@@ -155,17 +156,34 @@ exports.bulkUpdateStock = async (req, res) => {
     const operations = updates.map((update) => ({
       updateOne: {
         filter: { _id: update.id },
-        update: {
-          $set: {
-            stock: update.stock,
-            availability: update.stock > 0 ? true : update.availability ?? false,
-          },
-        },
+        // Stock and the on/off switch are separate: changing a count must not
+        // put a product the shop switched off back on the site.
+        update: { $set: { stock: Math.max(0, Math.floor(Number(update.stock)) || 0) } },
       },
     }));
 
     await Product.bulkWrite(operations);
     res.json({ message: `${updates.length} products updated` });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Switch products on or off
+// @route   PATCH /api/products/availability   { ids, availability }
+exports.setAvailability = async (req, res) => {
+  try {
+    const { ids, availability } = req.body || {};
+    if (!Array.isArray(ids) || !ids.length || typeof availability !== 'boolean') {
+      return res.status(400).json({ message: 'Choose products and whether they are available' });
+    }
+    await Product.updateMany({ _id: { $in: ids } }, { $set: { availability } });
+    // "On" with a count of zero would still look sold out, so start it at 10.
+    if (availability) {
+      await Product.updateMany({ _id: { $in: ids }, stock: { $lte: 0 } }, { $set: { stock: 10 } });
+    }
+    const products = await Product.find({ _id: { $in: ids } }).select('stock availability');
+    res.json({ products });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

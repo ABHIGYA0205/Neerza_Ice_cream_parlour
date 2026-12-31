@@ -1,14 +1,15 @@
 'use client';
 
-import { MessageCircle } from 'lucide-react';
 import { openWhatsAppChat } from '@/lib/whatsapp';
 import { motion } from 'framer-motion';
+import { useCart } from '@/context/CartContext';
 
 export default function WhatsAppFAB() {
+  const { totalItems } = useCart();
   return (
     <motion.button
       onClick={() => openWhatsAppChat()}
-      className="fixed bottom-20 md:bottom-6 right-4 z-40 w-14 h-14 rounded-full flex items-center justify-center text-white"
+      className={`fixed ${totalItems ? 'bottom-36' : 'bottom-20'} md:bottom-6 right-4 z-40 w-14 h-14 rounded-full flex items-center justify-center text-white`}
       style={{
         background: '#25D366',
         boxShadow: 'var(--shadow-fab)',

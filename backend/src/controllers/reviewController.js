@@ -32,7 +32,9 @@ exports.getAllReviews = async (req, res) => {
 // @route   POST /api/reviews
 exports.createReview = async (req, res) => {
   try {
-    const review = await Review.create(req.body);
+    const { customerName, product, rating, comment } = req.body || {};
+    // Reviews from the public stay hidden until the shop approves them.
+    const review = await Review.create({ customerName, product, rating, comment, isApproved: false });
     res.status(201).json(review);
   } catch (error) {
     res.status(400).json({ message: error.message });

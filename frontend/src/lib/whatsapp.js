@@ -5,9 +5,19 @@ export function whatsappLink(message) {
   return `https://wa.me/${store.whatsappNumber}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 }
 
-export function productEnquiryLink(product) {
-  const pack = product.quantity ? ` (${product.quantity})` : '';
-  return whatsappLink(`Hi Neerza! Could you confirm pickup availability and price for ${product.name}${pack}?`);
+export function requestLink(product) {
+  const params = new URLSearchParams({ item: product.name });
+  if (product.quantity) params.set('size', product.quantity);
+  return `/request?${params}`;
+}
+
+export function requestMessage({ productName, packSize, note, customerName, phone }) {
+  return [
+    `Hi Neerza! Can you get ${productName}${packSize ? ` (${packSize})` : ''} for me?`,
+    note && `Note: ${note}`,
+    customerName && `Name: ${customerName}`,
+    phone && `Phone: ${phone}`,
+  ].filter(Boolean).join('\n');
 }
 
 export function generateOrderMessage(cartItems, customerName, customerPhone) {
