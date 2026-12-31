@@ -21,8 +21,7 @@ api.interceptors.request.use((config) => {
 });
 
 // Pages are cached for speed, so tell the website when the shop changes.
-// Moving an order along changes the stock count too.
-const shopData = /^\/(products|categories|banners|range|orders\/)/;
+const shopData = /^\/(products|categories|banners|range)/;
 api.interceptors.response.use((response) => {
   const { method, url, headers } = response.config;
   if (typeof window !== 'undefined' && method !== 'get' && shopData.test(url)) {
@@ -39,7 +38,6 @@ export const productAPI = {
   create: (data) => api.post('/products', data),
   update: (id, data) => api.put(`/products/${id}`, data),
   delete: (id) => api.delete(`/products/${id}`),
-  bulkStock: (updates) => api.patch('/products/bulk-stock', { updates }),
   setAvailability: (ids, availability) => api.patch('/products/availability', { ids, availability }),
 };
 

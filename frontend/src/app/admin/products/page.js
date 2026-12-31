@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Plus, Search, Edit, Trash2, Package } from 'lucide-react';
 import { productAPI } from '@/lib/api';
-import { formatPrice, getStockStatus } from '@/lib/utils';
+import { formatPrice, getStatus } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 
@@ -31,7 +31,7 @@ export default function AdminProductsPage() {
   );
 
   const handleDelete = async (id) => {
-    if (confirm('Delete this product forever? To only hide it for now, press Cancel and switch it off in Stock.')) {
+    if (confirm('Delete this product forever? To only hide it for now, press Cancel and switch it off in On / Off.')) {
       try {
         await productAPI.delete(id);
         setProducts(products.filter((p) => p._id !== id));
@@ -74,14 +74,13 @@ export default function AdminProductsPage() {
               <th className="text-left px-4 py-3 text-xs font-semibold text-text-muted">Product</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-text-muted">Category</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-text-muted">Price</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-text-muted">Stock</th>
               <th className="text-left px-4 py-3 text-xs font-semibold text-text-muted">Status</th>
               <th className="text-right px-4 py-3 text-xs font-semibold text-text-muted">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((product) => {
-              const stock = getStockStatus(product.stock, product.availability);
+              const status = getStatus(product.availability);
               return (
                 <tr key={product._id} className="border-b border-border last:border-0 hover:bg-cream/50 transition-colors">
                   <td className="px-4 py-3">
@@ -97,8 +96,7 @@ export default function AdminProductsPage() {
                   </td>
                   <td className="px-4 py-3 text-sm text-text-secondary">{product.category?.name || '-'}</td>
                   <td className="px-4 py-3 text-sm font-semibold text-text-primary">{formatPrice(product.price)}</td>
-                  <td className="px-4 py-3 text-sm text-text-primary">{product.stock}</td>
-                  <td className="px-4 py-3"><span className={stock.className}>{stock.label}</span></td>
+                  <td className="px-4 py-3"><span className={status.className}>{status.label}</span></td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
                       <Link href={`/admin/products/${product._id}`} className="p-2 rounded-lg hover:bg-cream transition-colors text-text-muted" aria-label={`Edit ${product.name}`}>
@@ -119,7 +117,7 @@ export default function AdminProductsPage() {
       {/* Mobile Cards */}
       <div className="md:hidden space-y-3">
         {filtered.map((product, i) => {
-          const stock = getStockStatus(product.stock, product.availability);
+          const status = getStatus(product.availability);
           return (
             <motion.div
               key={product._id}
@@ -137,7 +135,7 @@ export default function AdminProductsPage() {
                     <p className="text-sm font-semibold text-text-primary truncate">{product.name}</p>
                     <p className="text-xs text-text-muted">{product.category?.name} · {product.quantity}</p>
                   </div>
-                  <span className={`${stock.className} shrink-0`}>{stock.label}</span>
+                  <span className={`${status.className} shrink-0`}>{status.label}</span>
                 </div>
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-sm font-bold text-text-primary">{formatPrice(product.price)}</span>

@@ -9,8 +9,6 @@ const INDIA = 5.5 * 60 * 60 * 1000;
 const MAX_PER_PHONE_PER_DAY = 10;
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
-// Stock is held from the moment an order is packed.
-const holdsStock = (status) => status === 'ready' || status === 'done';
 
 function sendError(res, error) {
   if (error.name === 'ValidationError') {
@@ -144,45 +142,17 @@ exports.getWaiting = async (req, res) => {
   }
 };
 
-async function takeStock(order) {
-  for (const item of order.items) {
-    const full = await Product.findOneAndUpdate(
-      { _id: item.product, stock: { $gte: item.qty } }, { $inc: { stock: -item.qty } }
-    );
-    if (full) {
-      item.taken = item.qty;
-    } else {
-      // The count was already too low, so it stops at zero.
-      const before = await Product.findOneAndUpdate({ _id: item.product }, { $set: { stock: 0 } });
-      item.taken = before ? before.stock : 0;
-    }
-  }
-}
-
-async function returnStock(order) {
-  for (const item of order.items) {
-    if (item.taken) await Product.updateOne({ _id: item.product }, { $inc: { stock: item.taken } });
-    item.taken = 0;
-  }
-}
-
-// @desc    Move an order along and keep the stock count right (admin)
+// @desc    Move an order along (admin)
 // @route   PATCH /api/orders/:id
 exports.updateOrder = async (req, res) => {
   try {
     const status = String(req.body?.status);
     if (!Order.schema.path('status').enumValues.includes(status)) return res.status(400).json({ message: 'Unknown status' });
-
-    // Returns the order as it was. A double tap finds nothing, so stock moves once.
-    const before = await Order.findOneAndUpdate(
+    // A double tap changes nothing, so the pickup time stays the first one.
+    await Order.updateOne(
       { _id: req.params.id, status: { $ne: status } },
       status === 'done' ? { $set: { status, doneAt: new Date() } } : { $set: { status }, $unset: { doneAt: 1 } }
     );
-    if (before && holdsStock(before.status) !== holdsStock(status)) {
-      if (holdsStock(status)) await takeStock(before);
-      else await returnStock(before);
-      await Order.updateOne({ _id: before._id }, { $set: { items: before.items } });
-    }
     const order = await Order.findById(req.params.id).lean();
     if (!order) return res.status(404).json({ message: 'Order not found' });
     res.json(order);

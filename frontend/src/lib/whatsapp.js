@@ -45,7 +45,7 @@ export function generateOrderMessage(cartItems, customerName, customerPhone, cod
     `Name: ${customerName}`,
     `Phone: ${customerPhone}`,
     '',
-    'Please confirm stock, total and pickup time. Thank you!',
+    'Please confirm the items, total and pickup time. Thank you!',
   ].filter((line) => line !== undefined).join('\n');
 }
 

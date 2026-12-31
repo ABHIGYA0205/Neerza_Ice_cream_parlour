@@ -39,11 +39,7 @@ const productSchema = new mongoose.Schema({
   images: [{
     type: String,
   }],
-  stock: {
-    type: Number,
-    default: 0,
-    min: 0,
-  },
+  // On or off is the only stock control. Older records may still hold a count.
   availability: {
     type: Boolean,
     default: true,
@@ -89,13 +85,6 @@ productSchema.virtual('discountedPrice').get(function () {
     return Math.round(this.price * (1 - this.discount / 100));
   }
   return this.price;
-});
-
-// Virtual for stock status
-productSchema.virtual('stockStatus').get(function () {
-  if (this.stock === 0) return 'out_of_stock';
-  if (this.stock <= 5) return 'low_stock';
-  return 'in_stock';
 });
 
 // Include virtuals in JSON

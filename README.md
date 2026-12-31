@@ -18,7 +18,7 @@ A modern, mobile-first e-commerce website for Neerza Amul Ice Cream Parlour — 
 - 📦 Product CRUD management
 - 📁 Category management
 - 🖼️ Banner management
-- 📈 Inventory management with bulk stock update
+- 📈 One On/Off switch per product (no stock counting)
 - 🔐 JWT authentication
 
 ## 🛠️ Tech Stack
@@ -138,7 +138,7 @@ changes, update `url` in `frontend/src/lib/store.js`.
 
 ## Amul range and pickup availability
 
-The storefront combines the shop's existing inventory with an Amul range in `frontend/src/data/catalog.js`. Products without a shop price or stock entry have a WhatsApp enquiry link. They can be browsed, searched and saved. Existing inventory records take precedence when their category, name and relevant pack size match the range entry. To sell an enquiry item, add it through the existing admin product form with its actual price, pack size and stock.
+The storefront combines the shop's existing inventory with an Amul range in `frontend/src/data/catalog.js`. Products without a shop price can be requested. They can be browsed, searched and saved. Existing inventory records take precedence when their category, name and relevant pack size match the range entry. To sell an enquiry item, add it through the existing admin product form with its actual price and pack size.
 
 Every listing shows an Amul image. Product photos are sourced from the existing shop, [Amul Shop](https://shop.amul.com/en), [Amul Organic](https://amulorganic.org), Amul's published catalogs, and Sursagar Dairy's [ice cream](https://www.sursagardairy.com/Product/Category?categoryId=1) and [dairy](https://www.sursagardairy.com/Product/Category?categoryId=3) catalogs. Product cards and detail pages label category photography as “Amul range photo” when the listing has no verified product-specific image. The shop confirms availability and pack sizes. The homepage links directly to the shop's Google listing for reviews.
 

@@ -24,8 +24,6 @@ const orderSchema = new mongoose.Schema({
     pack: { type: String, default: '' },
     price: { type: Number, required: true, min: 0 },
     qty: { type: Number, required: true, min: 1, max: 99 },
-    // How many were taken off the stock count, so they can be put back.
-    taken: { type: Number, default: 0 },
   }],
   total: { type: Number, required: true, min: 0 },
   // What the customer's cart said. It differs if a price changed meanwhile.

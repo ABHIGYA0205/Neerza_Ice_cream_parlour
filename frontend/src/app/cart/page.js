@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, ArrowLeft, MessageCircle, X } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { formatPrice, getDiscountedPrice } from '@/lib/utils';
+import { formatPrice, getDiscountedPrice, MAX_QTY } from '@/lib/utils';
 import { openWhatsAppOrder } from '@/lib/whatsapp';
 import { forgetOrder, sendOrder, startOrder } from '@/lib/order';
 import { productAPI } from '@/lib/api';
@@ -28,7 +28,7 @@ export default function CartPage() {
     let active = true;
     productAPI.getAll({ limit: 500 }).then(({ data }) => {
       if (active) setAvailable(new Set((data.products || data).filter(canOrder).map((product) => product._id)));
-    }).catch(() => { /* The shop confirms stock on WhatsApp anyway. */ });
+    }).catch(() => { /* The shop confirms items on WhatsApp anyway. */ });
     return () => { active = false; };
   }, []);
 
@@ -176,7 +176,7 @@ export default function CartPage() {
                         <span className="text-sm font-bold min-w-[24px] text-center">{item.qty}</span>
                         <button
                           onClick={() => updateQty(item._id, item.qty + 1)}
-                          disabled={Number.isFinite(item.stock) && item.qty >= item.stock}
+                          disabled={item.qty >= MAX_QTY}
                           aria-label={`Add one ${item.name}`}
                           className="w-8 h-8 flex items-center justify-center hover:bg-cream-dark transition-colors"
                         >

@@ -27,7 +27,7 @@ const sidebarLinks = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/orders', icon: ShoppingBag, label: 'Orders' },
   { href: '/admin/requests', icon: PackageSearch, label: 'Requests' },
-  { href: '/admin/inventory', icon: ToggleRight, label: 'Stock' },
+  { href: '/admin/inventory', icon: ToggleRight, label: 'On / Off' },
   { href: '/admin/products', icon: Package, label: 'Products' },
   { href: '/admin/categories', icon: Grid3X3, label: 'Categories' },
   { href: '/admin/banners', icon: ImageIcon, label: 'Banners' },

@@ -10,21 +10,19 @@ import Switch from './Switch';
 
 function SellForm({ product, onSell, onCancel }) {
   const [price, setPrice] = useState('');
-  const [stock, setStock] = useState('10');
   const [size, setSize] = useState(product.quantity);
   const [saving, setSaving] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
     setSaving(true);
-    await onSell(product, { price: Number(price), stock: Number(stock), quantity: size.trim() });
+    await onSell(product, { price: Number(price), quantity: size.trim() });
     setSaving(false);
   }
 
   return (
     <form className="admin-sell" onSubmit={submit}>
       <label>Price ₹<input type="number" inputMode="numeric" min="1" required autoFocus value={price} onChange={(event) => setPrice(event.target.value)} /></label>
-      <label>How many<input type="number" inputMode="numeric" min="1" required value={stock} onChange={(event) => setStock(event.target.value)} /></label>
       <label>Pack size<input value={size} onChange={(event) => setSize(event.target.value)} placeholder="e.g. 60 ml" /></label>
       <div>
         <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Adding…' : 'Start selling'}</button>

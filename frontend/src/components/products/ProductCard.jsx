@@ -6,7 +6,7 @@ import ProductPhoto from './ProductPhoto';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { canOrder, getProductPhoto } from '@/data/catalog';
-import { formatPrice, getDiscountedPrice, getStockStatus } from '@/lib/utils';
+import { formatPrice, getDiscountedPrice, MAX_QTY } from '@/lib/utils';
 import { requestLink } from '@/lib/whatsapp';
 import toast from 'react-hot-toast';
 
@@ -17,7 +17,6 @@ export default function ProductCard({ product }) {
   const wishlisted = isInWishlist(product._id);
   const orderable = canOrder(product);
   const productPath = `/products/${product._id}`;
-  const stockStatus = getStockStatus(product.stock, product.availability);
   const photo = getProductPhoto(product);
 
   function add() {
@@ -39,7 +38,7 @@ export default function ProductCard({ product }) {
       </div>
       <div className="shop-card-info">
         <p className="shop-card-meta">
-          {[!product.rangeOnly && stockStatus.label, product.quantity].filter(Boolean).join(' · ') || 'On request'}
+          {[!product.rangeOnly && !orderable && 'Not available', product.quantity].filter(Boolean).join(' · ') || (orderable ? '\u00a0' : 'On request')}
         </p>
         <h3><Link href={productPath}>{product.name}</Link></h3>
         <div className="shop-card-footer">
@@ -57,7 +56,7 @@ export default function ProductCard({ product }) {
             <div className="card-quantity">
               <button type="button" onClick={() => updateQty(product._id, qty - 1)} aria-label={`Remove one ${product.name}`}><Minus size={16} /></button>
               <span key={qty} aria-live="polite">{qty}</span>
-              <button type="button" disabled={qty >= product.stock} onClick={() => updateQty(product._id, qty + 1)} aria-label={`Add one ${product.name}`}><Plus size={16} /></button>
+              <button type="button" disabled={qty >= MAX_QTY} onClick={() => updateQty(product._id, qty + 1)} aria-label={`Add one ${product.name}`}><Plus size={16} /></button>
             </div>
           ) : (
             <button type="button" onClick={add} className="card-add" aria-label={`Add ${product.name} to cart`} id={`add-to-cart-${product._id}`}><Plus size={18} aria-hidden="true" /> Add</button>

@@ -74,7 +74,7 @@ export default function AdminOrdersPage() {
     <div className="page-enter">
       <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)]">Orders</h1>
       <p className="text-sm text-text-secondary mb-4">
-        Stock goes down when you tap Ready. <Link href="/admin/alerts" className="font-semibold underline">Get orders on your phone</Link>
+        Orders from your website. <Link href="/admin/alerts" className="font-semibold underline">Get orders on your phone</Link>
       </p>
       {data && (
         <div className="admin-sales">

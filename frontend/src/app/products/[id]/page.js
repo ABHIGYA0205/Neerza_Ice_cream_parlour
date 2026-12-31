@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
   return { title, description, alternates: { canonical: `/products/${product._id}` }, openGraph: { title, description, images: [getProductPhoto(product).src] } };
 }
 
-// Price and stock for Google. Only for products really sold in the shop.
+// Price and availability for Google. Only for products really sold in the shop.
 const productDetails = (product) => ({
   '@context': 'https://schema.org',
   '@type': 'Product',

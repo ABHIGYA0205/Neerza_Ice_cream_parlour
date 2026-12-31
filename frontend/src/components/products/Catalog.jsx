@@ -120,7 +120,7 @@ export default function Catalog({ filters, initialShop }) {
         </div>
       )}
 
-      {status === 'unavailable' && <p className="catalog-note">We can’t load live stock right now. You can still request a product or message us on WhatsApp.</p>}
+      {status === 'unavailable' && <p className="catalog-note">We can’t load today’s products right now. You can still request a product or message us on WhatsApp.</p>}
       {status === 'loading' && (
         <section aria-label="Loading products" role="status">
           <div className="catalog-results"><h2>In the shop now</h2></div>
