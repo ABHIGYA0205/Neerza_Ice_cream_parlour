@@ -17,7 +17,7 @@ module.exports = {
   telegramApi: process.env.TELEGRAM_API || 'https://api.telegram.org',
   // Lets customers sign in with Google. Not a secret: the website shows it too.
   // Keep it the same as googleClientId in frontend/src/lib/store.js.
-  googleClientId: (process.env.GOOGLE_CLIENT_ID || '572873642996-5emj68fkjg1mm3ki2sr3912gtjnjjme5.apps.googleusercontent.com').trim(),
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || '239985755201-g5j6fpcjnk59rp6hqn92e97imrlr615h.apps.googleusercontent.com').trim(),
   googleKeysUrl: process.env.GOOGLE_KEYS_URL || 'https://www.googleapis.com/oauth2/v3/certs',
   storePhone: process.env.STORE_PHONE || '918209524367',
   storeName: process.env.STORE_NAME || 'Neerza Amul Ice Cream Parlour',

@@ -12,6 +12,6 @@ export const store = {
   whatsappNumber: '918209524367',
   directions: 'https://www.google.com/maps/dir/?api=1&destination=Amul+Ice+Cream+Parlour,+69%2F396+Madhyam+Marg,+Mansarovar+Sector+6,+Jaipur+302020',
   // From Google Cloud. Not a secret. Keep it the same as in backend/src/config/env.js.
-  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '572873642996-5emj68fkjg1mm3ki2sr3912gtjnjjme5.apps.googleusercontent.com',
+  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '239985755201-g5j6fpcjnk59rp6hqn92e97imrlr615h.apps.googleusercontent.com',
   reviews: 'https://share.google/wYsDSvwcdIta0wmmq',
 };
