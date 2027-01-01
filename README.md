@@ -92,6 +92,18 @@ npm run dev           # → http://localhost:5000
 3. Open your bot in Telegram and tap **Start**
 4. In Admin → Phone alerts, tap **Find my phone** and choose your name
 
+## 👤 Customer sign-in (optional)
+
+Customers can order as guests. If they sign in with Google they also see their orders, can order
+again in one tap and keep their wishlist on every phone. Customers are stored apart from admins.
+
+The Google client ID is in `frontend/src/lib/store.js` and `backend/src/config/env.js`. It is not
+a secret, but both must match. `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_ID` override them.
+
+If the website's address changes, add the new one in Google Cloud under the client's
+**Authorized JavaScript origins**. For development, also add `http://localhost` and
+`http://localhost:3000`.
+
 ## 🔎 Google
 
 `/sitemap.xml` and `/robots.txt` are made automatically. To verify the site in Google Search
@@ -118,6 +130,10 @@ changes, update `url` in `frontend/src/lib/store.js`.
 | DELETE | /api/products/:id | Admin | Delete product |
 | GET | /api/categories | — | List categories |
 | POST | /api/auth/login | — | Admin login |
+| POST | /api/account/google | — | Customer sign-in with Google |
+| GET | /api/account/orders | Customer | The customer's own orders |
+| PATCH | /api/account/wishlist | Customer | Save wishlist changes |
+| DELETE | /api/account | Customer | Delete the account |
 | GET | /api/analytics/dashboard | Admin | Dashboard stats |
 
 ## 🔮 Future Roadmap

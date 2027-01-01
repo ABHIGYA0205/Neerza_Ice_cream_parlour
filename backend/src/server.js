@@ -21,6 +21,7 @@ const requestRoutes = require('./routes/requests');
 const rangeRoutes = require('./routes/range');
 const orderRoutes = require('./routes/orders');
 const alertRoutes = require('./routes/alerts');
+const accountRoutes = require('./routes/account');
 
 const app = express();
 
@@ -69,6 +70,7 @@ app.use('/api/requests', requestRoutes);
 app.use('/api/range', rangeRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/alerts', alertRoutes);
+app.use('/api/account', accountRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

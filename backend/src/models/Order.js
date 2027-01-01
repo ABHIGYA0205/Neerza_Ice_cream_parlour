@@ -6,6 +6,8 @@ const orderSchema = new mongoose.Schema({
   // Made by the customer's browser, so sending the same order twice saves it once.
   key: { type: String, required: true, unique: true, match: /^[0-9a-f-]{36}$/ },
   code: { type: String, required: true },
+  // Set when the customer was signed in. Guests have none.
+  customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
   customerName: {
     type: String,
     required: [true, 'Please enter your name'],
@@ -35,5 +37,6 @@ const orderSchema = new mongoose.Schema({
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ phone: 1, createdAt: -1 });
 orderSchema.index({ doneAt: -1 });
+orderSchema.index({ customer: 1, createdAt: -1 }, { partialFilterExpression: { customer: { $exists: true } } });
 
 module.exports = mongoose.model('Order', orderSchema);

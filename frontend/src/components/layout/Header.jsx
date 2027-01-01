@@ -4,15 +4,19 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Heart, ShoppingCart, Menu, X, Home, IceCreamCone, Grid3X3, MapPin, PackageSearch } from 'lucide-react';
+import { Search, Heart, ShoppingCart, Menu, X, Home, IceCreamCone, Grid3X3, MapPin, PackageSearch, CircleUserRound } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useAccount } from '@/lib/account';
+import { store } from '@/lib/store';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Header() {
   const router = useRouter();
   const { totalItems } = useCart();
   const { items } = useWishlist();
+  const account = useAccount();
+  const accountLink = account ? { href: '/account', label: 'My account' } : { href: '/signin', label: 'Sign in' };
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,7 +54,7 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="px-2 lg:px-4 py-2 text-sm font-semibold text-text-secondary hover:text-primary"
+                className="px-2.5 xl:px-4 py-2 text-sm font-semibold text-text-secondary hover:text-primary"
               >
                 {item.label}
               </Link>
@@ -95,6 +99,13 @@ export default function Header() {
                 )}
               </AnimatePresence>
             </Link>
+
+            {store.googleClientId && (
+              <Link href={accountLink.href} className="header-account" aria-label={accountLink.label} id="header-account-btn">
+                {account ? <b aria-hidden="true">{account.name.charAt(0).toUpperCase()}</b> : <CircleUserRound size={20} />}
+                <span>{accountLink.label}</span>
+              </Link>
+            )}
 
             {/* Mobile menu toggle */}
             <motion.button
@@ -181,6 +192,16 @@ export default function Header() {
                       </Link>
                     );
                   })}
+                  {store.googleClientId && (
+                    <Link
+                      href={accountLink.href}
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-3 text-base font-medium text-text-primary hover:text-primary hover:bg-primary-50 rounded-xl transition-all py-3 px-3"
+                    >
+                      <CircleUserRound size={18} className="text-text-muted" />
+                      {accountLink.label}
+                    </Link>
+                  )}
                   <Link
                     href="/cart"
                     onClick={() => setMenuOpen(false)}

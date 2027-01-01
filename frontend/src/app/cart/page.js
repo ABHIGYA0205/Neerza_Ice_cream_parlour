@@ -11,12 +11,15 @@ import { forgetOrder, sendOrder, startOrder } from '@/lib/order';
 import { productAPI } from '@/lib/api';
 import { canOrder, getProductPhoto } from '@/data/catalog';
 import { cleanPhone, saveCustomer, savedCustomer, validPhone } from '@/lib/customer';
+import { updateCustomer, useAccount } from '@/lib/account';
+import { store } from '@/lib/store';
 import ProductPhoto from '@/components/products/ProductPhoto';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 
 export default function CartPage() {
   const { items, totalItems, totalPrice, updateQty, removeFromCart, clearCart } = useCart();
+  const account = useAccount();
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [draft, setDraft] = useState(null);
   const [customerName, setCustomerName] = useState('');
@@ -34,8 +37,8 @@ export default function CartPage() {
 
   function openOrderForm() {
     const saved = savedCustomer();
-    setCustomerName((current) => current || saved.name);
-    setCustomerPhone((current) => current || saved.phone);
+    setCustomerName((current) => current || saved.name || account?.name || '');
+    setCustomerPhone((current) => current || account?.phone || saved.phone);
     setShowOrderModal(true);
   }
 
@@ -56,6 +59,7 @@ export default function CartPage() {
     const link = openWhatsAppOrder(items, customerName.trim(), phone, order.code);
     sendOrder(order);
     saveCustomer(customerName.trim(), phone);
+    if (account) updateCustomer({ ...account, phone });
     setDraft({ link, code: order.code });
     setShowOrderModal(false);
   };
@@ -113,6 +117,7 @@ export default function CartPage() {
             <div className="flex flex-wrap gap-x-6">
               <a href={draft.link} target="_blank" rel="noopener noreferrer" className="py-2 font-semibold underline">Open WhatsApp again</a>
               <button type="button" className="py-2 font-semibold underline" onClick={() => { forgetOrder(); clearCart(); }}>I’ve sent it, empty my cart</button>
+              {account && <Link href="/account" className="py-2 font-semibold underline">See my orders</Link>}
             </div>
           </div>
         )}
@@ -225,6 +230,11 @@ export default function CartPage() {
           <MessageCircle size={20} />
           Order on WhatsApp · {formatPrice(totalPrice)}
         </motion.button>
+        {store.googleClientId && account === null && (
+          <p className="mt-3 text-center text-sm text-text-secondary">
+            <Link href="/signin?from=cart" className="inline-block py-2 font-semibold underline">Sign in</Link> to keep this order in your account. It’s optional.
+          </p>
+        )}
       </div>
 
       {/* WhatsApp order form. It sits outside the page so the bottom menu can't cover it. */}

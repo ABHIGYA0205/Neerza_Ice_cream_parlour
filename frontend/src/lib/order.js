@@ -1,3 +1,4 @@
+import { session } from './account';
 import { getDiscountedPrice } from './utils';
 
 const KEY = 'neerza-order';
@@ -20,6 +21,7 @@ export function startOrder(cartItems, customerName, phone) {
   const order = {
     same,
     at: Date.now(),
+    account: session()?.customer.id,
     code: key.slice(0, 5).toUpperCase(),
     body: {
       key,
@@ -40,10 +42,13 @@ export function startOrder(cartItems, customerName, phone) {
  */
 export async function sendOrder(order = read()) {
   if (!order?.body || order.sent || Date.now() - order.at > 12 * HOUR) return;
+  // Only the person who made the order may have it in their account.
+  const login = session();
+  const mine = login && login.customer.id === order.account;
   try {
     const response = await fetch('/api/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(mine && { Authorization: `Bearer ${login.token}` }) },
       body: JSON.stringify(order.body),
       keepalive: true, // Phones switch to WhatsApp while this is on its way.
     });
@@ -54,6 +59,11 @@ export async function sendOrder(order = read()) {
   } catch {
     // Offline. It stays saved for the next try.
   }
+}
+
+/** Clears the saved copy, which holds a name and number, unless the shop still has to get it. */
+export function forgetSentOrder() {
+  if (read()?.sent) forgetOrder();
 }
 
 export function forgetOrder() {

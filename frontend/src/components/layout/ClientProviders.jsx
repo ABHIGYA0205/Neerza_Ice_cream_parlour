@@ -50,8 +50,8 @@ export default function ClientProviders({ children }) {
             {children}
           </main>
           {!isAdmin && <Footer />}
-          {!isAdmin && !['/', '/cart', '/request'].includes(pathname) && <WhatsAppFAB />}
-          {!isAdmin && !['/cart', '/request'].includes(pathname) && <CartBar />}
+          {!isAdmin && !['/', '/cart', '/request', '/signin', '/account'].includes(pathname) && <WhatsAppFAB />}
+          {!isAdmin && !['/cart', '/request', '/signin'].includes(pathname) && <CartBar />}
           {!isAdmin && <BottomNav />}
         </WishlistProvider>
       </CartProvider>
