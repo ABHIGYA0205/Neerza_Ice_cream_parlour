@@ -19,6 +19,8 @@ module.exports = {
   // Keep it the same as googleClientId in frontend/src/lib/store.js.
   googleClientId: (process.env.GOOGLE_CLIENT_ID || '239985755201-g5j6fpcjnk59rp6hqn92e97imrlr615h.apps.googleusercontent.com').trim(),
   googleKeysUrl: process.env.GOOGLE_KEYS_URL || 'https://www.googleapis.com/oauth2/v3/certs',
+  // Google accounts that see a link to the admin page. The admin password is still needed.
+  adminEmails: (process.env.ADMIN_EMAILS || '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean),
   storePhone: process.env.STORE_PHONE || '918209524367',
   storeName: process.env.STORE_NAME || 'Neerza Amul Ice Cream Parlour',
   frontendUrl: process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',') : ['http://localhost:3000'],
