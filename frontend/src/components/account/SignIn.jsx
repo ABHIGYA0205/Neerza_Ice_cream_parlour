@@ -3,10 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LockKeyhole } from 'lucide-react';
 import toast from 'react-hot-toast';
 import GoogleButton from './GoogleButton';
-import { useAuth } from '@/context/AuthContext';
 import { signIn, useAccount } from '@/lib/account';
 import { wakeServer } from '@/lib/api';
 import { store } from '@/lib/store';
@@ -14,7 +12,6 @@ import { store } from '@/lib/store';
 export default function SignIn({ next }) {
   const router = useRouter();
   const account = useAccount();
-  const { isAdmin } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -42,7 +39,7 @@ export default function SignIn({ next }) {
         </>
       ) : store.googleClientId ? (
         <>
-          <h2>Customers</h2>
+          <h2>Sign in or sign up</h2>
           <div hidden={busy}><GoogleButton onCredential={finish} /></div>
           {busy && <p role="status" className="signin-busy">Signing you in… the first time can take half a minute.</p>}
           {error && <p role="alert" className="request-error">{error}</p>}
@@ -51,9 +48,6 @@ export default function SignIn({ next }) {
       ) : (
         <p>Customer sign-in is not open yet. You can order without an account.</p>
       )}
-      <Link href={isAdmin ? '/admin' : '/admin/login'} className="signin-admin">
-        <LockKeyhole size={17} /> {isAdmin ? 'Open the admin page' : 'Shop admin? Sign in here'}
-      </Link>
     </div>
   );
 }

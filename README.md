@@ -100,6 +100,10 @@ again in one tap and keep their wishlist on every phone. Customers are stored ap
 The Google client ID is in `frontend/src/lib/store.js` and `backend/src/config/env.js`. It is not
 a secret, but both must match. `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_ID` override them.
 
+The admin page isn't linked anywhere public. Set `ADMIN_EMAILS` on the backend to the owner's Google
+email (commas for more than one), and **My account** shows them an **Admin** button. It is only a
+link: the admin password is still needed. The page is always at `/admin`.
+
 If the website's address changes, add the new one in Google Cloud under the client's
 **Authorized JavaScript origins**. For development, also add `http://localhost` and
 `http://localhost:3000`.

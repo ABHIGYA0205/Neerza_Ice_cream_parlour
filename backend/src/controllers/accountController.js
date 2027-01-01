@@ -11,6 +11,8 @@ const details = (customer) => ({
   name: customer.name,
   email: customer.email,
   phone: customer.phone,
+  // Only shows a link. It gives no access: admin pages check the admin login.
+  ...(config.adminEmails.includes(customer.email) && { adminLink: true }),
 });
 
 // @desc    Sign in or sign up with Google

@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, LogOut, RotateCcw } from 'lucide-react';
+import { Heart, LockKeyhole, LogOut, RotateCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { canOrder, enrichLiveProduct } from '@/data/catalog';
@@ -26,6 +27,7 @@ const day = (date) => new Date(date).toLocaleDateString('en-IN', { day: 'numeric
 export default function Account() {
   const account = useAccount();
   const router = useRouter();
+  const { logout: leaveAdmin } = useAuth();
   const { addCombo, getItemQty } = useCart();
   const { items: wishlist, clearWishlist } = useWishlist();
   const [loaded, setLoaded] = useState(null);
@@ -73,6 +75,7 @@ export default function Account() {
   // Someone else may use this phone next.
   function leave() {
     signOut();
+    leaveAdmin();
     clearWishlist();
     forgetCustomer();
     forgetSentOrder();
@@ -111,6 +114,7 @@ export default function Account() {
           <p className="account-email">{account.email}{account.phone && ` · ${account.phone}`}</p>
         </div>
         <div className="account-actions">
+          {account.adminLink && <Link href="/admin" className="shop-button shop-button-primary"><LockKeyhole size={17} /> Admin</Link>}
           <Link href="/wishlist" className="shop-button shop-button-outline"><Heart size={17} /> Wishlist{wishlist.length > 0 && ` (${wishlist.length})`}</Link>
           <button type="button" onClick={() => { leave(); router.replace('/'); }} className="shop-button shop-button-outline"><LogOut size={17} /> Sign out</button>
         </div>
