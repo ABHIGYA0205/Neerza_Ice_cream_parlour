@@ -12,6 +12,7 @@ export default async function sitemap() {
     page('/', { changeFrequency: 'daily', priority: 1 }),
     page('/products', { changeFrequency: 'daily', priority: 0.9 }),
     page('/request', { priority: 0.6 }),
+    page('/privacy', { priority: 0.1 }),
     ...catalogDepartments.map(({ slug }) => page(`/products?category=${slug}`, { changeFrequency: 'weekly', priority: 0.7 })),
     ...combineCatalog(shop?.products || [], shop?.hidden || []).map((product) => page(`/products/${product._id}`, {
       ...(product.updatedAt && { lastModified: product.updatedAt }),

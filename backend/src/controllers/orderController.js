@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
+const Customer = require('../models/Customer');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const ProductRequest = require('../models/ProductRequest');
 const { alertShop } = require('../utils/telegram');
+const { readCustomer } = require('../middleware/customer');
 
 const DAY = 24 * 60 * 60 * 1000;
 const INDIA = 5.5 * 60 * 60 * 1000;
@@ -66,9 +68,11 @@ exports.createOrder = async (req, res) => {
       qty: cart.get(String(product._id)),
     }));
     const shown = Number(body.shownTotal);
+    const customer = await readCustomer(req); // An expired login still orders, as a guest.
     const order = new Order({
       key,
       code: key.slice(0, 5).toUpperCase(),
+      customer: customer?._id,
       customerName: text(body.customerName),
       phone: text(body.phone).replace(/[\s().-]/g, ''),
       items,
@@ -89,6 +93,7 @@ exports.createOrder = async (req, res) => {
       if (error.code === 11000) return res.json({ code: order.code });
       throw error;
     }
+    if (customer) await Customer.updateOne({ _id: customer._id }, { $set: { phone: order.phone } });
     res.status(201).json({ code: order.code });
     alertShop(orderAlert(order), '/admin/orders');
   } catch (error) {

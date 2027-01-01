@@ -17,5 +17,9 @@ export function saveCustomer(name, phone) {
   }
 }
 
+export function forgetCustomer() {
+  try { localStorage.removeItem(KEY); } catch { /* Nothing to forget. */ }
+}
+
 export const cleanPhone = (value) => value.replace(/[\s().-]/g, '');
 export const validPhone = (value) => /^\+?\d{10,15}$/.test(value);

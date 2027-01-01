@@ -54,6 +54,8 @@ export default function Footer() {
               <Link href="/products?category=milk" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Milk & Dairy</Link>
               <Link href="/request" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Request a Product</Link>
               <Link href="/cart" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">My Cart</Link>
+              {store.googleClientId && <Link href="/account" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">My Account</Link>}
+              <Link href="/privacy" className="text-[#f1d5cc] text-sm hover:text-white transition-colors">Privacy</Link>
             </div>
           </div>
 

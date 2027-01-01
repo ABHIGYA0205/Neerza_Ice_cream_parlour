@@ -15,6 +15,8 @@ const protect = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, config.jwtSecret);
+    // Customer logins are signed by us too, but carry no admin id.
+    if (!decoded.id) return res.status(401).json({ message: 'Not authorized, token failed' });
     req.user = await User.findById(decoded.id).select('-password');
     if (!req.user) {
       return res.status(401).json({ message: 'User not found' });
