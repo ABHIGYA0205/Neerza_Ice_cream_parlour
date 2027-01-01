@@ -97,10 +97,12 @@ npm run dev           # → http://localhost:5000
 Customers can order as guests. If they sign in with Google they also see their orders, can order
 again in one tap and keep their wishlist on every phone. Customers are stored apart from admins.
 
-1. In Google Cloud, make an OAuth client ID of type **Web application** and add the website's
-   address (and `http://localhost:3000` for development) under **Authorized JavaScript origins**
-2. Set `GOOGLE_CLIENT_ID` on the backend and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the frontend to
-   that same ID, then deploy both. The button stays hidden until then
+The Google client ID is in `frontend/src/lib/store.js` and `backend/src/config/env.js`. It is not
+a secret, but both must match. `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_ID` override them.
+
+If the website's address changes, add the new one in Google Cloud under the client's
+**Authorized JavaScript origins**. For development, also add `http://localhost` and
+`http://localhost:3000`.
 
 ## 🔎 Google
 
